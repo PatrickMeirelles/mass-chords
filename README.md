@@ -132,7 +132,7 @@ vars come from it on every deploy, so they cannot be edited in the dashboard.
 Sign-up is open to anyone, so it is protected by Cloudflare Turnstile (free).
 
 1. Dashboard → **Turnstile → Add widget**: name `Cecília`, hostnames
-   `mass-chords.pages.dev` (and your custom domain later), mode **Managed**.
+   `musicascecilia.com.br` and `mass-chords.pages.dev`, mode **Managed**.
 2. Copy the **site key** (public) into `.env.production` (gitignored, used by
    `npm run build`):
 
@@ -154,16 +154,16 @@ working. Never set `AUTH_MODE` in production: it only exists in the local `.dev.
 "Esqueci minha senha" emails a one-hour link through [Resend](https://resend.com)
 (free: 3,000 emails/month, 100/day).
 
-1. Create a Resend account → **Domains → Add domain**: your domain (e.g. the Astrophage
-   one). Resend shows **3 DNS records** (SPF/DKIM, a `TXT` and an `MX`, on a `send.`
-   subdomain); add them at the domain's DNS provider and wait for **Verified**.
+1. Create a Resend account → **Domains → Add domain** → `musicascecilia.com.br`. Resend shows
+   **3 DNS records** (DKIM `TXT`, plus an `MX` and an SPF `TXT` on the `send.` subdomain);
+   add them in the Cloudflare zone (§5) with proxy **off** and wait for **Verified**.
 2. **API Keys → Create** with permission *Sending access* for that domain.
 3. Store both as Pages secrets:
 
    ```sh
    npx wrangler pages secret put RESEND_API_KEY --project-name mass-chords
    npx wrangler pages secret put RESEND_FROM --project-name mass-chords
-   #   value like: Cecília <nao-responda@your-domain>
+   #   value: Cecília <nao-responda@musicascecilia.com.br>
    ```
 
 Without them, "Esqueci minha senha" answers `500 AUTH_MISCONFIGURED` (login and sign-up
@@ -180,7 +180,7 @@ be public now.
 npm run deploy
 ```
 
-Open https://mass-chords.pages.dev and check:
+Open https://mass-chords.pages.dev (or https://musicascecilia.com.br once §5 is done) and check:
 
 - The landing page shows; **Criar conta** works (Turnstile appears) and opens **Missas**.
 - Upload a PDF in **Biblioteca**, build a Mass, open **Tocar**.
@@ -237,18 +237,27 @@ section, screen stays on, dark mode, rotate.
 
 ---
 
-## 5. Custom domain (optional, later)
+## 5. Domain: musicascecilia.com.br
 
-Without Cloudflare Access there is no need to move the domain's DNS to Cloudflare. To
-use e.g. `cifras.<astrophage-domain>`:
+An apex domain on Pages needs the domain's DNS on Cloudflare (free plan). Do it once,
+before or after the first deploy:
 
-1. **Pages → mass-chords → Custom domains → Set up a domain** → `cifras.<domain>`.
-2. At the domain's current DNS provider, add the `CNAME` record Cloudflare shows
-   (`cifras` → `mass-chords.pages.dev`). Cloudflare issues the HTTPS certificate.
-3. Add the hostname to the Turnstile widget (§2.5).
+1. Cloudflare dashboard → **Add a domain** → `musicascecilia.com.br` → **Free** plan.
+   Cloudflare shows **two nameservers** (`…ns.cloudflare.com`).
+2. **registro.br** → the domain → **DNS → Alterar servidores DNS** → paste the two
+   Cloudflare nameservers. Propagation takes from minutes to a few hours; Cloudflare
+   emails when the zone is **Active**.
+3. **Pages → mass-chords → Custom domains → Set up a domain** → `musicascecilia.com.br`,
+   and again for `www.musicascecilia.com.br`. Cloudflare creates the DNS records and
+   the HTTPS certificates.
+4. Send `www` and `mass-chords.pages.dev` to the main address, so everyone uses one
+   origin (sessions and offline downloads are stored per address): **Rules → Redirect
+   Rules → Create** → *Redirect from WWW to root* template (301), and for the pages.dev
+   host use **Bulk Redirects** (`mass-chords.pages.dev` → `https://musicascecilia.com.br`,
+   preserve path and query).
+5. Add `musicascecilia.com.br` to the Turnstile widget (§2.5).
 
-Accounts work on both addresses, but sessions and offline downloads are stored per
-address: sign in and download the Masses again on the new one.
+The Resend DNS records (§2.6) also go into this Cloudflare zone.
 
 ---
 

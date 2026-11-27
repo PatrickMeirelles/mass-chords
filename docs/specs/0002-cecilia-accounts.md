@@ -196,7 +196,7 @@ tests cover each route with two users.
   `password_resets` (migration 0003). Valid for **1 hour**, single use; a new request
   replaces older tokens of that user.
 - The email goes through the **Resend** REST API (`RESEND_API_KEY` and
-  `RESEND_FROM` Pages secrets, the latter such as `Cecília <nao-responda@<astrophage-domain>>`), in pt-BR, plain
+  `RESEND_FROM` Pages secrets, the latter such as `Cecília <nao-responda@musicascecilia.com.br>`), in pt-BR, plain
   HTML + text, with the link `<app origin>/redefinir-senha#<token>`. The token is in the
   fragment, so it never reaches server logs or a `Referer`.
 - `/redefinir-senha`: new password (same rules as sign-up, strength meter) →
@@ -264,8 +264,8 @@ on every row, ids that never leak across users.
 
 ## 10. Resolved questions (owner, 2026-11-27)
 
-1. **Password reset** — yes, by email through **Resend** (free tier) from the Astrophage
-   domain; built in milestone 4. No email confirmation on sign-up for now.
+1. **Password reset** — yes, by email through **Resend** (free tier) from the app domain
+   `musicascecilia.com.br` (registered 2026-11-27); built in milestone 4. No email confirmation on sign-up for now.
 2. **About page content** — placeholder (fake) name sentence, links and Pix key for now,
    in `shared/about.ts`; the owner replaces them later.
 3. **Indexing** — the landing (`/`) is indexable; app routes and API are not.
