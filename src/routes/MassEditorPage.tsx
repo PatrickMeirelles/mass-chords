@@ -45,7 +45,7 @@ export function MassEditorPage() {
 }
 
 function MassEditor({ doc }: { doc: MassDoc }) {
-  const { mass, update, status, conflict, dismissConflict, retry } = useMassEditor(doc);
+  const { mass, update, status, conflict, dismissConflict, retry, flush } = useMassEditor(doc);
   const [pickerFor, setPickerFor] = useState<SectionKind | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const navigate = useNavigate();
@@ -124,6 +124,18 @@ function MassEditor({ doc }: { doc: MassDoc }) {
           </span>
         </div>
         <div className="editor__actions">
+          <Link
+            to={`/missas/${doc.id}/tocar`}
+            className="btn btn--primary btn--sm"
+            onClick={async (e) => {
+              // Save pending edits first so Modo Missa opens the latest version.
+              e.preventDefault();
+              await flush().catch(() => {});
+              navigate(`/missas/${doc.id}/tocar`);
+            }}
+          >
+            <Icon name="play" size={16} /> Tocar
+          </Link>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onDuplicate} disabled={duplicate.isPending}>
             <Icon name="copy" size={16} /> Duplicar
           </button>

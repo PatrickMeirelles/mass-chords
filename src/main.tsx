@@ -7,6 +7,7 @@ import { Layout } from './routes/Layout';
 import { LibraryPage } from './routes/LibraryPage';
 import { MassEditorPage } from './routes/MassEditorPage';
 import { MassesPage } from './routes/MassesPage';
+import { PlayPage } from './routes/PlayPage';
 import { SettingsPage } from './routes/SettingsPage';
 import './styles.css';
 
@@ -20,6 +21,8 @@ const queryClient = new QueryClient({
 });
 
 const router = createBrowserRouter([
+  // Modo Missa is full screen, outside the app shell.
+  { path: '/missas/:id/tocar', element: <PlayPage /> },
   {
     element: <Layout />,
     children: [

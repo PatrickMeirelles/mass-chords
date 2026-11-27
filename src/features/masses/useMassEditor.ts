@@ -65,5 +65,5 @@ export function useMassEditor(doc: MassDoc, save: typeof putMass = putMass) {
     [saver],
   );
 
-  return { mass, update, status, conflict, dismissConflict: () => setConflict(false), retry: () => void saver.flush() };
+  return { mass, update, status, conflict, dismissConflict: () => setConflict(false), retry: () => void saver.flush(), flush: () => saver.flush() };
 }
