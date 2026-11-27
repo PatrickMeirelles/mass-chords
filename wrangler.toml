@@ -8,8 +8,8 @@ compatibility_date = "2026-11-01"
 # Empty values make the API fail closed with 500 AUTH_MISCONFIGURED.
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
-# Optional second allowlist, comma separated.
-ALLOWED_EMAILS = ""
+# The optional second allowlist ALLOWED_EMAILS (comma separated) is a secret, not a var,
+# so emails never land in git: `npx wrangler pages secret put ALLOWED_EMAILS`.
 # AUTH_MODE must never be set here. Local dev sets AUTH_MODE=dev in .dev.vars.
 
 [[d1_databases]]

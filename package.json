@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "db:migrate:local": "wrangler d1 migrations apply mass-chords --local",
     "db:migrate:remote": "wrangler d1 migrations apply mass-chords --remote",
-    "check": "npm run typecheck && npm test && vite build"
+    "check": "npm run typecheck && npm test && vite build",
+    "deploy": "npm run check && wrangler pages deploy --branch main"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
