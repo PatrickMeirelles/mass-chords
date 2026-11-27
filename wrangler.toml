@@ -1,0 +1,24 @@
+# Cloudflare Pages project config (spec 0001). Deployment steps: README (milestone 6).
+name = "mass-chords"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Fill in from the Access application (Zero Trust → Access → Applications).
+# Empty values make the API fail closed with 500 AUTH_MISCONFIGURED.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Optional second allowlist, comma separated.
+ALLOWED_EMAILS = ""
+# AUTH_MODE must never be set here. Local dev sets AUTH_MODE=dev in .dev.vars.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mass-chords"
+# Replace with the id printed by `wrangler d1 create mass-chords`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "SHEETS"
+bucket_name = "mass-chords-sheets"
