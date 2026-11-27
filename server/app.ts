@@ -34,6 +34,8 @@ export function createApp() {
     await next();
     // API responses are per-user and must never be cached by shared caches.
     if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'private, no-store');
+    // public/_headers only applies to static files, not to Functions responses.
+    c.res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   });
 
   app.use('*', sameOrigin);

@@ -15,8 +15,7 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "mass-chords"
-# Replace with the id printed by `wrangler d1 create mass-chords`.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "34651c26-5196-4716-938d-555eaaa3b092"
 migrations_dir = "migrations"
 
 [[r2_buckets]]

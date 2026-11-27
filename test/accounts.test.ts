@@ -302,3 +302,12 @@ describe('same-origin check (CSRF)', () => {
     expect((await app.fetch(req, testEnv({ AUTH_MODE: 'dev' }))).status).toBe(201);
   });
 });
+
+describe('API response headers', () => {
+  it('every API answer is private and not indexable (even errors)', async () => {
+    for (const res of [await caller(null)('/api/me'), await caller(await createUser())('/api/me')]) {
+      expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    }
+  });
+});
