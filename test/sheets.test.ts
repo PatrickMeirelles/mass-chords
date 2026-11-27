@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../server/app';
 import { MAX_PDF_BYTES, type Sheet } from '../shared/sheets';
-import { apiRequest, fakePdf, testEnv, uploadForm } from './helpers';
+import { apiRequest, fakePdf, resetDb, testEnv, uploadForm } from './helpers';
 
 // Dev auth mode: the Access middleware has its own test file.
 const devEnv = () => testEnv({ AUTH_MODE: 'dev' });
@@ -27,12 +27,7 @@ async function list(query = '') {
 
 const errorCode = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
 
-beforeEach(async () => {
-  // Storage persists within a file; start every test from an empty library.
-  await env.DB.batch([env.DB.prepare('DELETE FROM mass_items'), env.DB.prepare('DELETE FROM mass_sections'), env.DB.prepare('DELETE FROM masses'), env.DB.prepare('DELETE FROM sheets')]);
-  const objects = await env.SHEETS.list();
-  if (objects.objects.length) await env.SHEETS.delete(objects.objects.map((o) => o.key));
-});
+beforeEach(resetDb);
 
 describe('POST /api/sheets', () => {
   it('stores the PDF in R2 and metadata in D1', async () => {

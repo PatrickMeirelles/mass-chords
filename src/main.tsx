@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { ApiRequestError, SessionExpiredError } from './lib/api';
 import { Layout } from './routes/Layout';
 import { LibraryPage } from './routes/LibraryPage';
+import { MassEditorPage } from './routes/MassEditorPage';
 import { MassesPage } from './routes/MassesPage';
 import { SettingsPage } from './routes/SettingsPage';
 import './styles.css';
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <MassesPage /> },
+      { path: '/missas/:id', element: <MassEditorPage /> },
       { path: '/biblioteca', element: <LibraryPage /> },
       { path: '/ajustes', element: <SettingsPage /> },
     ],

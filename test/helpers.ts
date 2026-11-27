@@ -55,3 +55,14 @@ export function uploadForm(opts: { title?: string; tags?: string[]; file?: Blob;
   for (const tag of opts.tags ?? []) form.append('tags', tag);
   return form;
 }
+
+export async function resetDb() {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM mass_items'),
+    env.DB.prepare('DELETE FROM mass_sections'),
+    env.DB.prepare('DELETE FROM masses'),
+    env.DB.prepare('DELETE FROM sheets'),
+  ]);
+  const objects = await env.SHEETS.list();
+  if (objects.objects.length) await env.SHEETS.delete(objects.objects.map((o) => o.key));
+}

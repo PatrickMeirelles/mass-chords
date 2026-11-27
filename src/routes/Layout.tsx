@@ -1,14 +1,14 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import { APP_NAME } from '../../shared/app';
 import { Icon, type IconName } from '../components/Icon';
 import { Toaster } from '../components/Toaster';
 import { SessionExpiredError } from '../lib/api';
 import { useMe } from '../lib/me';
 
-const NAV: { to: string; label: string; icon: IconName; end: boolean }[] = [
-  { to: '/', label: 'Missas', icon: 'masses', end: true },
-  { to: '/biblioteca', label: 'Biblioteca', icon: 'library', end: false },
-  { to: '/ajustes', label: 'Ajustes', icon: 'settings', end: false },
+const NAV: { to: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [
+  { to: '/', label: 'Missas', icon: 'masses', match: (p) => p === '/' || p.startsWith('/missas') },
+  { to: '/biblioteca', label: 'Biblioteca', icon: 'library', match: (p) => p.startsWith('/biblioteca') },
+  { to: '/ajustes', label: 'Ajustes', icon: 'settings', match: (p) => p.startsWith('/ajustes') },
 ];
 
 function SessionBanner() {
@@ -23,6 +23,7 @@ function SessionBanner() {
 }
 
 export function Layout() {
+  const { pathname } = useLocation();
   return (
     <div className="shell">
       <nav className="nav" aria-label="Principal">
@@ -33,12 +34,17 @@ export function Layout() {
           {APP_NAME}
         </span>
         {NAV.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className="nav__link">
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`nav__link${item.match(pathname) ? ' active' : ''}`}
+            aria-current={item.match(pathname) ? 'page' : undefined}
+          >
             <span className="nav__icon">
               <Icon name={item.icon} size={22} />
             </span>
             <span className="nav__label">{item.label}</span>
-          </NavLink>
+          </Link>
         ))}
       </nav>
       <main className="content">

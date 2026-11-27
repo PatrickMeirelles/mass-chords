@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { ERROR_CODES, type MeResponse } from '../shared/api';
 import { accessAuth, type KeySetResolver } from './auth';
 import type { AppEnv } from './env';
+import { massRoutes } from './routes/masses';
 import { sheetRoutes } from './routes/sheets';
 import { errorResponse, HttpError } from './errors';
 
@@ -23,6 +24,7 @@ export function createApp(options: AppOptions = {}) {
 
   app.get('/me', (c) => c.json<MeResponse>({ email: c.get('email') }));
   app.route('/', sheetRoutes);
+  app.route('/', massRoutes);
 
   app.notFound((c) => errorResponse(c, 404, ERROR_CODES.NOT_FOUND, 'Rota não encontrada.'));
 
