@@ -27,6 +27,13 @@ describe('title', () => {
     expect(titleSchema.safeParse('x'.repeat(121)).success).toBe(false);
   });
 
+  it('stores NFC even when given NFD (macOS file names)', () => {
+    const nfd = 'Glo\u0301ria Comunha\u0303o';
+    expect(titleSchema.parse(nfd)).toBe('Glória Comunhão'.normalize('NFC'));
+    expect(titleFromFileName(`${nfd}.pdf`)).toBe('Glória Comunhão'.normalize('NFC'));
+    expect(tagsSchema.parse(['Comunha\u0303o'])).toEqual(['comunhão'.normalize('NFC')]);
+  });
+
   it('derives a title from a file name', () => {
     expect(titleFromFileName('Glória_a_Deus-v2.PDF')).toBe('Glória a Deus v2');
     expect(titleFromFileName('santo.pdf')).toBe('santo');

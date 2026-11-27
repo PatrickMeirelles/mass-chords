@@ -10,6 +10,7 @@ import { sortSheets } from '../features/library/logic';
 import { SheetCard } from '../features/library/SheetCard';
 import { UploadDialog } from '../features/library/UploadDialog';
 import { useDebounced } from '../lib/useDebounced';
+import { useOnline } from '../lib/online';
 
 export function LibraryPage() {
   const [query, setQuery] = useState('');
@@ -18,6 +19,7 @@ export function LibraryPage() {
   const [editing, setEditing] = useState<Sheet | null>(null);
   const [deleting, setDeleting] = useState<Sheet | null>(null);
 
+  const online = useOnline();
   const q = useDebounced(query, 250);
   const sheets = useSheets(q, tag);
   const tags = useTags();
@@ -25,7 +27,7 @@ export function LibraryPage() {
   const filtering = q.trim() !== '' || tag !== null;
 
   const uploadButton = (
-    <button type="button" className="btn btn--primary" onClick={() => setUploading(true)}>
+    <button type="button" className="btn btn--primary" onClick={() => setUploading(true)} disabled={!online}>
       <Icon name="upload" size={18} />
       Enviar PDF
     </button>

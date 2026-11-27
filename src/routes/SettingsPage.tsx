@@ -1,4 +1,9 @@
+import { Link } from 'react-router';
+import { formatMassDate } from '../../shared/dates';
 import { PageHeader } from '../components/PageHeader';
+import { formatBytes } from '../features/library/logic';
+import { useOfflineEntries, useRemoveOffline, useStorageEstimate } from '../offline/hooks';
+import { offlineSupported } from '../offline/store';
 import { useMe } from '../lib/me';
 import { setPrefs, usePrefs, type ThemePref } from '../lib/prefs';
 
@@ -7,6 +12,62 @@ const THEMES: { value: ThemePref; label: string }[] = [
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Escuro' },
 ];
+
+function OfflineSettings() {
+  const entries = useOfflineEntries();
+  const estimate = useStorageEstimate();
+  const remove = useRemoveOffline();
+  if (!offlineSupported()) {
+    return <p className="muted settings-note">Este navegador não permite guardar Missas para uso offline.</p>;
+  }
+  const list = [...(entries.data?.values() ?? [])].sort((a, b) => a.manifest.date.localeCompare(b.manifest.date));
+  return (
+    <>
+      <h2 className="group-title">Offline</h2>
+      <div className="card settings-group">
+        <div className="settings-row">
+          <span className="muted">Espaço usado neste aparelho</span>
+          <strong>
+            {estimate.data ? `${formatBytes(estimate.data.usage)}${estimate.data.quota ? ` de ${formatBytes(estimate.data.quota)}` : ''}` : '—'}
+          </strong>
+          {estimate.data && !estimate.data.persisted && (
+            <span className="muted settings-hint">
+              O navegador pode apagar os downloads se faltar espaço. Instalar o app na tela inicial ajuda a mantê-los.
+            </span>
+          )}
+        </div>
+        {list.length === 0 ? (
+          <div className="settings-row">
+            <span className="muted">Nenhuma Missa baixada. Use “Baixar para offline” no editor da Missa.</span>
+          </div>
+        ) : (
+          list.map(({ manifest, filesPresent }) => (
+            <div key={manifest.massId} className="settings-row settings-row--item">
+              <Link to={`/missas/${manifest.massId}`} className="settings-row__main">
+                <strong>{manifest.name}</strong>
+                <span className="muted">
+                  {formatMassDate(manifest.date)} · {manifest.files.length} {manifest.files.length === 1 ? 'PDF' : 'PDFs'}
+                  {!filesPresent && ' · incompleta'}
+                </span>
+              </Link>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm btn--ghost-danger"
+                disabled={remove.isPending}
+                onClick={async () => {
+                  await remove.mutateAsync(manifest.massId);
+                  void estimate.refetch();
+                }}
+              >
+                Remover offline
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+    </>
+  );
+}
 
 export function SettingsPage() {
   const me = useMe();
@@ -49,6 +110,7 @@ export function SettingsPage() {
           </span>
         </label>
       </div>
+      <OfflineSettings />
     </section>
   );
 }

@@ -5,7 +5,7 @@ export const MAX_TAG_LENGTH = 40;
 
 /** Display form stored in D1: trimmed, single spaces, lowercase (accents kept). */
 export function normalizeTag(tag: string): string {
-  return tag.replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
+  return tag.normalize('NFC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
 }
 
 /** Normalizes, drops blanks and duplicates, keeps first-seen order. */

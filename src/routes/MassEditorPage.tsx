@@ -12,6 +12,8 @@ import { SaveStatusPill } from '../features/masses/SaveStatusPill';
 import { SectionCard } from '../features/masses/SectionCard';
 import { SheetPicker } from '../features/masses/SheetPicker';
 import { useMassEditor } from '../features/masses/useMassEditor';
+import { OfflineControls } from '../features/masses/OfflineControls';
+import { useOnline } from '../lib/online';
 import { ApiRequestError } from '../lib/api';
 import { showToast } from '../lib/toast';
 
@@ -51,6 +53,8 @@ function MassEditor({ doc }: { doc: MassDoc }) {
   const navigate = useNavigate();
   const duplicate = useDuplicateMass();
   const remove = useDeleteMass();
+  const online = useOnline();
+  const readOnly = !online; // spec §8.2: editing is disabled while offline
 
   const onDuplicate = async () => {
     try {
@@ -100,6 +104,7 @@ function MassEditor({ doc }: { doc: MassDoc }) {
           maxLength={120}
           aria-label="Nome da Missa"
           placeholder="Nome da Missa"
+          disabled={readOnly}
           onChange={(e) => {
             const name = e.target.value;
             update((m) => ({ ...m, name }));
@@ -113,6 +118,7 @@ function MassEditor({ doc }: { doc: MassDoc }) {
               value={mass.date}
               required
               aria-label="Data da Missa"
+              disabled={readOnly}
               onChange={(e) => {
                 const date = e.target.value;
                 if (date) update((m) => ({ ...m, date }));
@@ -136,10 +142,11 @@ function MassEditor({ doc }: { doc: MassDoc }) {
           >
             <Icon name="play" size={16} /> Tocar
           </Link>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={onDuplicate} disabled={duplicate.isPending}>
+          <OfflineControls massId={doc.id} version={doc.version} beforeDownload={() => flush().catch(() => {})} />
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onDuplicate} disabled={duplicate.isPending || readOnly}>
             <Icon name="copy" size={16} /> Duplicar
           </button>
-          <button type="button" className="btn btn--ghost btn--sm btn--ghost-danger" onClick={() => setConfirmDelete(true)}>
+          <button type="button" className="btn btn--ghost btn--sm btn--ghost-danger" onClick={() => setConfirmDelete(true)} disabled={readOnly}>
             <Icon name="trash" size={16} /> Excluir
           </button>
         </div>
@@ -152,6 +159,7 @@ function MassEditor({ doc }: { doc: MassDoc }) {
             section={section}
             isFirst={idx === 0}
             isLast={idx === mass.sections.length - 1}
+            disabled={readOnly}
             onMove={(dir) => update((m) => moveSection(m, section.kind, dir))}
             onToggleHidden={(hidden) => update((m) => setSectionHidden(m, section.kind, hidden))}
             onAdd={() => setPickerFor(section.kind)}

@@ -7,8 +7,11 @@ import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/PageHeader';
 import { useMasses } from '../features/masses/api';
 import { NewMassDialog } from '../features/masses/NewMassDialog';
+import { OfflineBadge } from '../features/masses/OfflineBadge';
+import { useOnline } from '../lib/online';
+import { statusOf, useOfflineEntries, type OfflineEntry } from '../offline/hooks';
 
-function MassCard({ mass, past }: { mass: MassSummary; past?: boolean }) {
+function MassCard({ mass, past, offline, online }: { mass: MassSummary; past?: boolean; offline?: Map<string, OfflineEntry>; online: boolean }) {
   const d = new Date(`${mass.date}T12:00:00`);
   return (
     <li>
@@ -18,7 +21,9 @@ function MassCard({ mass, past }: { mass: MassSummary; past?: boolean }) {
           <span className="date-tile__day">{d.getDate()}</span>
         </span>
         <span className="mass-card__text">
-          <span className="mass-card__name">{mass.name}</span>
+          <span className="mass-card__name">
+            {mass.name} <OfflineBadge status={statusOf(offline, mass.id, online ? mass.version : undefined)} />
+          </span>
           <span className="mass-card__meta">
             {formatMassDate(mass.date, { weekday: 'long', day: 'numeric', month: 'long' })} ·{' '}
             <span className="nowrap">
@@ -34,11 +39,13 @@ function MassCard({ mass, past }: { mass: MassSummary; past?: boolean }) {
 
 export function MassesPage() {
   const masses = useMasses();
+  const offline = useOfflineEntries();
+  const online = useOnline();
   const [creating, setCreating] = useState(false);
   const { upcoming, past } = splitByDate(masses.data?.masses ?? [], toIsoDate(new Date()));
 
   const newButton = (
-    <button type="button" className="btn btn--primary" onClick={() => setCreating(true)}>
+    <button type="button" className="btn btn--primary" onClick={() => setCreating(true)} disabled={!online}>
       <Icon name="plus" size={18} />
       Nova Missa
     </button>
@@ -71,7 +78,7 @@ export function MassesPage() {
           {upcoming.length ? (
             <ul className="list">
               {upcoming.map((m) => (
-                <MassCard key={m.id} mass={m} />
+                <MassCard key={m.id} mass={m} offline={offline.data} online={online} />
               ))}
             </ul>
           ) : (
@@ -82,7 +89,7 @@ export function MassesPage() {
               <h2 className="group-title">Anteriores</h2>
               <ul className="list">
                 {past.map((m) => (
-                  <MassCard key={m.id} mass={m} past />
+                  <MassCard key={m.id} mass={m} past offline={offline.data} online={online} />
                 ))}
               </ul>
             </>

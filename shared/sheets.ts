@@ -6,7 +6,7 @@ export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
 export const titleSchema = z
   .string()
-  .transform((s) => s.replace(/\s+/g, ' ').trim())
+  .transform((s) => s.normalize('NFC').replace(/\s+/g, ' ').trim())
   .pipe(z.string().min(1, 'Informe um título.').max(MAX_TITLE_LENGTH, `Máximo de ${MAX_TITLE_LENGTH} caracteres.`));
 
 export const tagsSchema = z
@@ -56,7 +56,9 @@ export function sheetFileUrl(sheet: Pick<Sheet, 'id' | 'fileVersion'>): string {
 
 /** "Glória_a_Deus-v2.pdf" → "Glória a Deus v2" */
 export function titleFromFileName(name: string): string {
+  // macOS file names are NFD (decomposed accents); store NFC.
   return name
+    .normalize('NFC')
     .replace(/\.pdf$/i, '')
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')

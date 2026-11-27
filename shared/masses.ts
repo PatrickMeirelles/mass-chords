@@ -7,7 +7,7 @@ export const MAX_NOTES_LENGTH = 280;
 export const MAX_ITEMS_PER_SECTION = 20;
 export const MAX_ITEMS_PER_MASS = 100;
 
-const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
+const collapse = (s: string) => s.normalize('NFC').replace(/\s+/g, ' ').trim();
 
 export const massNameSchema = z
   .string()

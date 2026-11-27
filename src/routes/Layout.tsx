@@ -4,6 +4,9 @@ import { Icon, type IconName } from '../components/Icon';
 import { Toaster } from '../components/Toaster';
 import { SessionExpiredError } from '../lib/api';
 import { useMe } from '../lib/me';
+import { useOnline } from '../lib/online';
+import { reauthenticate } from '../lib/reauth';
+import { applyUpdate, useUpdateAvailable } from '../offline/register';
 
 const NAV: { to: string; label: string; icon: IconName; match: (path: string) => boolean }[] = [
   { to: '/', label: 'Missas', icon: 'masses', match: (p) => p === '/' || p.startsWith('/missas') },
@@ -15,10 +18,31 @@ function SessionBanner() {
   const me = useMe();
   if (!(me.error instanceof SessionExpiredError)) return null;
   return (
-    <button type="button" className="banner banner--warning" onClick={() => window.location.reload()}>
+    <button type="button" className="banner banner--warning" onClick={() => reauthenticate()}>
       <Icon name="alert" size={18} />
       {me.error.message}
     </button>
+  );
+}
+
+function StatusBanners() {
+  const online = useOnline();
+  const update = useUpdateAvailable();
+  return (
+    <>
+      {!online && (
+        <div className="banner banner--offline" role="status">
+          <Icon name="offline" size={18} />
+          <span>Você está offline. Missas baixadas continuam disponíveis; edição desativada.</span>
+        </div>
+      )}
+      {update && (
+        <button type="button" className="banner banner--info" onClick={applyUpdate}>
+          <Icon name="upload" size={18} />
+          <span>Nova versão disponível — toque para atualizar</span>
+        </button>
+      )}
+    </>
   );
 }
 
@@ -49,6 +73,7 @@ export function Layout() {
       </nav>
       <main className="content">
         <SessionBanner />
+        <StatusBanners />
         <Outlet />
       </main>
       <Toaster />
