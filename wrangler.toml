@@ -16,6 +16,8 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "mass-chords"
 database_id = "34651c26-5196-4716-938d-555eaaa3b092"
+# Local dev (wrangler --local, pages dev) keeps its own database under this id.
+preview_database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
