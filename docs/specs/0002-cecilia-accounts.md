@@ -296,7 +296,8 @@ Each ends with green tests and build, then a stop for review and commit.
    not 1,000 entries. PBKDF2 at 100k iterations measured ~9 ms in Node on the owner's
    machine (workerd's clock does not advance during pure CPU work, so it cannot be timed
    in tests): borderline for the free plan, hence `PBKDF2_ITERATIONS` is a documented
-   knob and Workers Paid the fallback; still to be confirmed on a real deployment.
+   knob and Workers Paid the fallback. Confirmed on production (2026-11-27, free plan):
+   35/35 logins at 100k iterations succeeded, so no paid plan is needed for now.
 3. **Login & sign-up UI** — `/entrar`, `/cadastro`, route guard, logout (+ all devices),
    change name/password in Ajustes, offline remembered user, cache wipe on logout,
    README rewrite (no Access; Turnstile + optional Resend setup; custom domain via CNAME).
