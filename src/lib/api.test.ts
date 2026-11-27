@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { meResponseSchema } from '../../shared/api';
+
+const ME = { id: 'u1', email: 'a@b.com', displayName: 'Ana', usage: { bytes: 0, sheets: 0 }, quota: { bytes: 1, sheets: 1 } };
 import { apiFetch, apiJson, ApiRequestError, isSessionExpired, NetworkError, SessionExpiredError } from './api';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
 const fakeFetch = (res: Response | (() => never)) => async () => (typeof res === 'function' ? res() : res);
+
+describe('401 handling', () => {
+  it('a wrong password is a normal error, an UNAUTHENTICATED 401 is an expired session', async () => {
+    const wrong = json({ error: { code: 'INVALID_CREDENTIALS', message: 'Email ou senha incorretos.' } }, 401);
+    await expect(apiFetch('/api/auth/login', {}, fakeFetch(wrong))).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS', status: 401 });
+    const expired = json({ error: { code: 'UNAUTHENTICATED', message: 'x' } }, 401);
+    await expect(apiFetch('/api/me', {}, fakeFetch(expired))).rejects.toBeInstanceOf(SessionExpiredError);
+  });
+});
 
 describe('isSessionExpired', () => {
   it('detects 401, 3xx and HTML responses', () => {
@@ -63,7 +74,7 @@ describe('apiFetch', () => {
 
 describe('apiJson', () => {
   it('parses with the schema', async () => {
-    await expect(apiJson(meResponseSchema, '/api/me', {}, fakeFetch(json({ email: 'a@b.com' })))).resolves.toEqual({ email: 'a@b.com' });
+    await expect(apiJson(meResponseSchema, '/api/me', {}, fakeFetch(json(ME)))).resolves.toEqual(ME);
   });
 
   it('rejects responses that do not match the schema', async () => {

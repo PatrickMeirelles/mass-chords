@@ -1,10 +1,10 @@
 import type { z } from 'zod';
 import { apiErrorSchema } from '../../shared/api';
 
-/** The Access session is gone; a full page reload goes through the Access login. */
+/** No valid session (spec 0002): the app sends the person to /entrar. */
 export class SessionExpiredError extends Error {
   constructor() {
-    super('Sua sessão expirou — toque para entrar de novo');
+    super('Sua sessão expirou. Entre de novo.');
     this.name = 'SessionExpiredError';
   }
 }
@@ -34,8 +34,9 @@ function isJson(res: Response): boolean {
 }
 
 /**
- * True when a response means "Access wants you to log in again" (spec 0001, §6.4):
- * a redirect (followed or not), a 401, or an HTML page where JSON was expected.
+ * True when a response means "not signed in": a redirect (followed or not), a 401,
+ * or an HTML page where JSON was expected. A 401 with a JSON error code other than
+ * UNAUTHENTICATED (e.g. wrong password at login) is a normal error; see apiFetch.
  */
 export function isSessionExpired(res: Response): boolean {
   if (res.type === 'opaqueredirect' || res.redirected) return true;
@@ -54,6 +55,12 @@ export async function apiFetch(path: string, init: RequestInit = {}, fetchImpl: 
     throw new NetworkError(err);
   }
 
+  if (res.status === 401 && isJson(res)) {
+    const parsed = apiErrorSchema.safeParse(await res.clone().json().catch(() => undefined));
+    if (parsed.success && parsed.data.error.code !== 'UNAUTHENTICATED') {
+      throw new ApiRequestError(401, parsed.data.error.code, parsed.data.error.message, parsed.data);
+    }
+  }
   if (isSessionExpired(res)) throw new SessionExpiredError();
 
   if (!res.ok) {

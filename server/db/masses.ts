@@ -10,21 +10,24 @@ interface MassRow {
   updated_at: string;
 }
 
-export async function listMasses(db: D1Database): Promise<MassSummary[]> {
+export async function listMasses(db: D1Database, ownerId: string): Promise<MassSummary[]> {
   const { results } = await db
     .prepare(
       `SELECT m.id, m.name, m.date, m.version, m.updated_at AS updatedAt,
               (SELECT COUNT(*) FROM mass_items i JOIN mass_sections s ON s.id = i.section_id WHERE s.mass_id = m.id) AS itemCount
        FROM masses m
+       WHERE m.owner_id = ?
        ORDER BY m.date DESC, m.name`,
     )
+    .bind(ownerId)
     .all<MassSummary>();
   return results;
 }
 
-export async function getMassDoc(db: D1Database, id: string): Promise<MassDoc | null> {
+/** Only the owner's Masses: someone else's id behaves as if it did not exist. */
+export async function getMassDoc(db: D1Database, ownerId: string, id: string): Promise<MassDoc | null> {
   const [massRes, sectionRes, itemRes] = await db.batch([
-    db.prepare(`SELECT id, name, date, version, created_at, updated_at FROM masses WHERE id = ?`).bind(id),
+    db.prepare(`SELECT id, name, date, version, created_at, updated_at FROM masses WHERE id = ? AND owner_id = ?`).bind(id, ownerId),
     db.prepare(`SELECT id, kind, hidden FROM mass_sections WHERE mass_id = ? ORDER BY position`).bind(id),
     db
       .prepare(
@@ -70,6 +73,7 @@ export async function getMassDoc(db: D1Database, id: string): Promise<MassDoc | 
 
 export interface NewMass {
   id: string;
+  ownerId: string;
   name: string;
   date: string;
   now: string;
@@ -102,8 +106,8 @@ function sectionAndItemInserts(db: D1Database, massId: string, sections: NewMass
 export async function insertMass(db: D1Database, mass: NewMass): Promise<void> {
   await db.batch([
     db
-      .prepare(`INSERT INTO masses (id, name, date, version, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)`)
-      .bind(mass.id, mass.name, mass.date, mass.now, mass.now),
+      .prepare(`INSERT INTO masses (id, owner_id, name, date, version, created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)`)
+      .bind(mass.id, mass.ownerId, mass.name, mass.date, mass.now, mass.now),
     ...sectionAndItemInserts(db, mass.id, mass.sections),
   ]);
 }
@@ -112,7 +116,7 @@ export async function insertMass(db: D1Database, mass: NewMass): Promise<void> {
  * Replaces the whole document in one transaction (spec 0001, §7).
  * Returns false when `baseVersion` is stale (nothing is written).
  */
-export async function replaceMass(db: D1Database, id: string, body: PutMassBody, newId: () => string, now: string): Promise<boolean> {
+export async function replaceMass(db: D1Database, ownerId: string, id: string, body: PutMassBody, newId: () => string, now: string): Promise<boolean> {
   const newVersion = body.baseVersion + 1;
   const sections: NewMass['sections'] = body.sections.map((s) => ({
     id: s.id ?? newId(),
@@ -123,8 +127,8 @@ export async function replaceMass(db: D1Database, id: string, body: PutMassBody,
 
   const [update] = await db.batch([
     db
-      .prepare(`UPDATE masses SET name = ?, date = ?, version = ?, updated_at = ? WHERE id = ? AND version = ?`)
-      .bind(body.name, body.date, newVersion, now, id, body.baseVersion),
+      .prepare(`UPDATE masses SET name = ?, date = ?, version = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND version = ?`)
+      .bind(body.name, body.date, newVersion, now, id, ownerId, body.baseVersion),
     db
       .prepare(`DELETE FROM mass_sections WHERE mass_id = ? AND (SELECT version FROM masses WHERE id = ?) = ?`)
       .bind(id, id, newVersion),
@@ -133,18 +137,19 @@ export async function replaceMass(db: D1Database, id: string, body: PutMassBody,
   return (update!.meta.changes ?? 0) > 0;
 }
 
-export async function deleteMass(db: D1Database, id: string): Promise<boolean> {
-  const res = await db.prepare(`DELETE FROM masses WHERE id = ?`).bind(id).run();
+export async function deleteMass(db: D1Database, ownerId: string, id: string): Promise<boolean> {
+  const res = await db.prepare(`DELETE FROM masses WHERE id = ? AND owner_id = ?`).bind(id, ownerId).run();
   return (res.meta.changes ?? 0) > 0;
 }
 
-export async function existingSheetIds(db: D1Database, ids: readonly string[]): Promise<Set<string>> {
+/** Which of `ids` are sheets owned by `ownerId`. */
+export async function existingSheetIds(db: D1Database, ownerId: string, ids: readonly string[]): Promise<Set<string>> {
   const unique = [...new Set(ids)];
   if (!unique.length) return new Set();
   // json_each keeps this a single bound parameter regardless of list size.
   const { results } = await db
-    .prepare(`SELECT id FROM sheets WHERE id IN (SELECT value FROM json_each(?))`)
-    .bind(JSON.stringify(unique))
+    .prepare(`SELECT id FROM sheets WHERE owner_id = ? AND id IN (SELECT value FROM json_each(?))`)
+    .bind(ownerId, JSON.stringify(unique))
     .all<{ id: string }>();
   return new Set(results.map((r) => r.id));
 }

@@ -20,14 +20,6 @@ export function matchRoute(url: URL, method: string, origin: string): RouteKind 
   return null;
 }
 
-/**
- * A navigation carrying `?reauth=` must reach the network so Cloudflare Access can
- * run its login (the "Sua sessão expirou" button). Everything else gets the cached shell.
- */
-export function isReauthNavigation(url: URL): boolean {
-  return url.searchParams.has('reauth');
-}
-
 const EXPECTED_TYPE: Record<Exclude<RouteKind, null>, string> = {
   'sheet-file': 'application/pdf',
   'mass-data': 'application/json',

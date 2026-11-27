@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import { formatMassDate } from '../../shared/dates';
 import { PageHeader } from '../components/PageHeader';
+import { AccountSettings } from '../features/auth/AccountSettings';
 import { formatBytes } from '../features/library/logic';
 import { useOfflineEntries, useRemoveOffline, useStorageEstimate } from '../offline/hooks';
 import { offlineSupported } from '../offline/store';
-import { useMe } from '../lib/me';
 import { setPrefs, usePrefs, type ThemePref } from '../lib/prefs';
 
 const THEMES: { value: ThemePref; label: string }[] = [
@@ -70,16 +70,12 @@ function OfflineSettings() {
 }
 
 export function SettingsPage() {
-  const me = useMe();
   const prefs = usePrefs();
   return (
     <section>
       <PageHeader title="Ajustes" />
+      <h2 className="group-title">Aparência</h2>
       <div className="card settings-group">
-        <div className="settings-row">
-          <span className="muted">Conectado como</span>
-          <strong>{me.isPending ? 'Carregando…' : me.data ? me.data.email : 'Indisponível'}</strong>
-        </div>
         <div className="settings-row">
           <span className="muted" id="theme-label">
             Tema
@@ -111,6 +107,7 @@ export function SettingsPage() {
         </label>
       </div>
       <OfflineSettings />
+      <AccountSettings />
     </section>
   );
 }

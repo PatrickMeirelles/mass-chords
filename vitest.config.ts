@@ -19,7 +19,7 @@ export default defineConfig({
             config: false,
             miniflare: {
               compatibilityDate: '2026-11-01',
-              d1Databases: ['DB'],
+              d1Databases: ['DB', 'DB_UPGRADE'],
               r2Buckets: ['SHEETS'],
               bindings: { TEST_MIGRATIONS: await readD1Migrations('migrations') },
             },

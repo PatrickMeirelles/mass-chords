@@ -1,17 +1,33 @@
 import { Hono } from 'hono';
-import { ERROR_CODES, type MeResponse } from '../shared/api';
-import { accessAuth, type KeySetResolver } from './auth';
+import { createMiddleware } from 'hono/factory';
+import { ERROR_CODES } from '../shared/api';
 import type { AppEnv } from './env';
+import { errorResponse, HttpError } from './errors';
+import { authRoutes, meRoutes } from './routes/auth';
 import { massRoutes } from './routes/masses';
 import { sheetRoutes } from './routes/sheets';
-import { errorResponse, HttpError } from './errors';
+import { requireSession } from './session';
 
-export interface AppOptions {
-  /** Override JWKS resolution (tests use a local key set). */
-  resolveKeySet?: KeySetResolver;
-}
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export function createApp(options: AppOptions = {}) {
+/**
+ * CSRF defense (spec 0002, §5.4): besides SameSite=Lax cookies, every state-changing
+ * request must come from this same origin. Browsers always send `Origin` on such requests.
+ * In dev mode the Vite proxy (another localhost port) is accepted too.
+ */
+export const sameOrigin = createMiddleware<AppEnv>(async (c, next) => {
+  if (!SAFE_METHODS.has(c.req.method)) {
+    const origin = c.req.header('Origin');
+    const own = new URL(c.req.url).origin;
+    const devLocal = c.env.AUTH_MODE === 'dev' && !!origin && /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin);
+    if (origin !== own && !devLocal) {
+      throw new HttpError(403, ERROR_CODES.FORBIDDEN, 'Origem da requisição não permitida.');
+    }
+  }
+  await next();
+});
+
+export function createApp() {
   const app = new Hono<AppEnv>().basePath('/api');
 
   app.use('*', async (c, next) => {
@@ -20,9 +36,21 @@ export function createApp(options: AppOptions = {}) {
     if (!c.res.headers.has('Cache-Control')) c.res.headers.set('Cache-Control', 'private, no-store');
   });
 
-  app.use('*', accessAuth(options.resolveKeySet));
+  app.use('*', sameOrigin);
 
-  app.get('/me', (c) => c.json<MeResponse>({ email: c.get('email') }));
+  // Public routes.
+  app.route('/', authRoutes);
+
+  // Everything else needs a session.
+  app.use('/me', requireSession);
+  app.use('/me/*', requireSession);
+  app.use('/sheets', requireSession);
+  app.use('/sheets/*', requireSession);
+  app.use('/tags', requireSession);
+  app.use('/masses', requireSession);
+  app.use('/masses/*', requireSession);
+
+  app.route('/', meRoutes);
   app.route('/', sheetRoutes);
   app.route('/', massRoutes);
 

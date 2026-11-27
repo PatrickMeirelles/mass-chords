@@ -1,2 +1,4 @@
 # Copy to .dev.vars for local development (never commit .dev.vars).
+# dev = session cookie without Secure (http://localhost) and no Turnstile at sign-up.
+# It does NOT skip login: create a local account at http://localhost:5173/cadastro.
 AUTH_MODE=dev

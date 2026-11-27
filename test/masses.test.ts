@@ -1,13 +1,13 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { app } from '../server/app';
 import type { MassDoc, MassSummary } from '../shared/masses';
 import { SECTION_KINDS } from '../shared/sections';
 import { addItem, moveItem, moveSection, setSectionHidden, toEditable, toPutBody, updateItem } from '../shared/setlist';
 import type { Sheet } from '../shared/sheets';
-import { apiRequest, resetDb, testEnv, uploadForm } from './helpers';
+import { caller, createUser, resetDb, uploadForm, type TestUser } from './helpers';
 
-const call = (path: string, init?: RequestInit) => app.fetch(apiRequest(path, init), testEnv({ AUTH_MODE: 'dev' }));
+let owner: TestUser;
+const call = (path: string, init?: RequestInit) => caller(owner)(path, init);
 const send = (path: string, method: string, body: unknown) =>
   call(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const errorCode = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
@@ -28,7 +28,10 @@ async function put(doc: MassDoc, edit: (m: ReturnType<typeof toEditable>) => Ret
   return send(`/api/masses/${doc.id}`, 'PUT', toPutBody(edit(toEditable(doc)), doc.version));
 }
 
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  owner = await createUser('owner@example.com');
+});
 
 describe('POST /api/masses', () => {
   it('creates a Mass with the 11 default sections', async () => {
@@ -147,7 +150,7 @@ describe('PUT /api/masses/:id', () => {
     // Simulate another writer bumping the version after our read.
     await env.DB.prepare('UPDATE masses SET version = 5 WHERE id = ?').bind(doc.id).run();
     const { replaceMass } = await import('../server/db/masses');
-    const ok = await replaceMass(env.DB, doc.id, { baseVersion: 1, name: 'X', date: doc.date, sections: [] }, uuid, new Date().toISOString());
+    const ok = await replaceMass(env.DB, owner.id, doc.id, { baseVersion: 1, name: 'X', date: doc.date, sections: [] }, uuid, new Date().toISOString());
     expect(ok).toBe(false);
     const after = (await (await call(`/api/masses/${doc.id}`)).json()) as MassDoc;
     expect(after.sections).toHaveLength(11);

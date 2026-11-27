@@ -1,13 +1,14 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { ApiRequestError, SessionExpiredError } from './lib/api';
-import { stripReauthParam } from './lib/reauth';
 import { registerServiceWorker } from './offline/register';
-import { AuthPlaceholderPage } from './routes/AuthPlaceholderPage';
 import { LandingPage } from './routes/LandingPage';
 import { Layout } from './routes/Layout';
+import { LoginPage } from './routes/LoginPage';
+import { RedirectIfRemembered, RequireAuth } from './routes/RequireAuth';
+import { SignupPage } from './routes/SignupPage';
 import { LibraryPage } from './routes/LibraryPage';
 import { MassEditorPage } from './routes/MassEditorPage';
 import { MassesPage } from './routes/MassesPage';
@@ -15,10 +16,18 @@ import { PlayPage } from './routes/PlayPage';
 import { SettingsPage } from './routes/SettingsPage';
 import './styles.css';
 
-stripReauthParam();
 registerServiceWorker();
 
-const queryClient = new QueryClient({
+// Any call answering "not signed in" makes the route guard re-check the session,
+// which sends the person to /entrar (spec 0002, §5.6).
+// (Not for the `me` query itself: that would refetch it in a loop.)
+const recheckSession = (err: unknown) => {
+  if (err instanceof SessionExpiredError) void queryClient.invalidateQueries({ queryKey: ['me'] });
+};
+
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: (err, query) => query.queryKey[0] !== 'me' && recheckSession(err) }),
+  mutationCache: new MutationCache({ onError: recheckSession }),
   defaultOptions: {
     queries: {
       // Run queries even when the browser says "offline": the service worker
@@ -32,13 +41,31 @@ const queryClient = new QueryClient({
 
 const router = createBrowserRouter([
   // Modo Missa is full screen, outside the app shell.
-  { path: '/missas/:id/tocar', element: <PlayPage /> },
-  // Public pages (spec 0002): landing and, for now, placeholders for the account screens.
-  { path: '/', element: <LandingPage /> },
-  { path: '/entrar', element: <AuthPlaceholderPage title="Entrar" /> },
-  { path: '/cadastro', element: <AuthPlaceholderPage title="Criar conta" /> },
+  // Public pages (spec 0002).
   {
-    element: <Layout />,
+    path: '/',
+    element: (
+      <RedirectIfRemembered>
+        <LandingPage />
+      </RedirectIfRemembered>
+    ),
+  },
+  { path: '/entrar', element: <LoginPage /> },
+  { path: '/cadastro', element: <SignupPage /> },
+  {
+    path: '/missas/:id/tocar',
+    element: (
+      <RequireAuth>
+        <PlayPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    element: (
+      <RequireAuth>
+        <Layout />
+      </RequireAuth>
+    ),
     children: [
       { path: '/missas', element: <MassesPage /> },
       { path: '/missas/:id', element: <MassEditorPage /> },

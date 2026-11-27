@@ -20,10 +20,13 @@ export const ERROR_CODES = {
   SHEET_IN_USE: 'SHEET_IN_USE',
   VERSION_CONFLICT: 'VERSION_CONFLICT',
   UNKNOWN_SHEET: 'UNKNOWN_SHEET',
+  EMAIL_TAKEN: 'EMAIL_TAKEN',
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  RATE_LIMITED: 'RATE_LIMITED',
+  CAPTCHA_FAILED: 'CAPTCHA_FAILED',
+  QUOTA_EXCEEDED: 'QUOTA_EXCEEDED',
   INTERNAL: 'INTERNAL',
 } as const;
 
-export const meResponseSchema = z.object({
-  email: z.email(),
-});
-export type MeResponse = z.infer<typeof meResponseSchema>;
+// The /api/me response lives in shared/auth.ts (spec 0002).
+export { meResponseSchema, type MeResponse } from './auth';

@@ -1,16 +1,14 @@
-# Cloudflare Pages project config (spec 0001). Deployment steps: README (milestone 6).
+# Cloudflare Pages project config (specs 0001, 0002). Deployment steps: README.
 name = "mass-chords"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
 
 [vars]
-# Fill in from the Access application (Zero Trust → Access → Applications).
-# Empty values make the API fail closed with 500 AUTH_MISCONFIGURED.
-ACCESS_TEAM_DOMAIN = ""
-ACCESS_AUD = ""
-# The optional second allowlist ALLOWED_EMAILS (comma separated) is a secret, not a var,
-# so emails never land in git: `npx wrangler pages secret put ALLOWED_EMAILS`.
+# Accounts (spec 0002). Secrets are set with `npx wrangler pages secret put <NAME>`:
+#   TURNSTILE_SECRET  — Cloudflare Turnstile secret key (sign-up fails closed without it).
 # AUTH_MODE must never be set here. Local dev sets AUTH_MODE=dev in .dev.vars.
+# Optional: lower PBKDF2_ITERATIONS (default 100000) only if the free plan's CPU limit
+# is hit at login/sign-up (spec 0002 §7).
 
 [[d1_databases]]
 binding = "DB"

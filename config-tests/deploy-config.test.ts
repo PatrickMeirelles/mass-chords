@@ -11,14 +11,15 @@ describe('wrangler.toml', () => {
     expect(assignments.some((l) => l.trim().startsWith('AUTH_MODE'))).toBe(false);
   });
 
-  it('keeps the email allowlist out of git (it is a secret)', () => {
-    expect(assignments.some((l) => l.trim().startsWith('ALLOWED_EMAILS'))).toBe(false);
+  it('keeps secrets and emails out of git', () => {
+    for (const name of ['TURNSTILE_SECRET', 'ALLOWED_EMAILS', 'RESEND_API_KEY']) {
+      expect(assignments.some((l) => l.trim().startsWith(name)), name).toBe(false);
+    }
     expect(toml).not.toMatch(/@[a-z0-9-]+\.[a-z]/i);
   });
 
-  it('declares the Access vars and the D1/R2 bindings the API expects', () => {
-    expect(toml).toMatch(/^ACCESS_TEAM_DOMAIN\s*=/m);
-    expect(toml).toMatch(/^ACCESS_AUD\s*=/m);
+  it('declares the D1/R2 bindings the API expects (no Access config any more)', () => {
+    expect(toml).not.toMatch(/^ACCESS_/m);
     expect(toml).toMatch(/binding\s*=\s*"DB"/);
     expect(toml).toMatch(/binding\s*=\s*"SHEETS"/);
     expect(toml).toMatch(/migrations_dir\s*=\s*"migrations"/);

@@ -1,12 +1,12 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { app } from '../server/app';
 import { MAX_PDF_BYTES, type Sheet } from '../shared/sheets';
-import { apiRequest, fakePdf, resetDb, testEnv, uploadForm } from './helpers';
+import { caller, createUser, fakePdf, resetDb, uploadForm, type TestUser } from './helpers';
 
-// Dev auth mode: the Access middleware has its own test file.
-const devEnv = () => testEnv({ AUTH_MODE: 'dev' });
-const call = (path: string, init?: RequestInit) => app.fetch(apiRequest(path, init), devEnv());
+// Accounts have their own test file; here every call is made by one signed-in user.
+let owner: TestUser;
+const call = (path: string, init?: RequestInit) => caller(owner)(path, init);
+const keyOf = (id: string) => `users/${owner.id}/sheets/${id}/1.pdf`;
 const json = (body: unknown, method = 'PATCH') => ({
   method,
   headers: { 'Content-Type': 'application/json' },
@@ -27,7 +27,10 @@ async function list(query = '') {
 
 const errorCode = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
 
-beforeEach(resetDb);
+beforeEach(async () => {
+  await resetDb();
+  owner = await createUser('owner@example.com');
+});
 
 describe('POST /api/sheets', () => {
   it('stores the PDF in R2 and metadata in D1', async () => {
@@ -35,9 +38,9 @@ describe('POST /api/sheets', () => {
     expect(sheet).toMatchObject({ title: 'Glória a Deus', tags: ['glória', 'natal'], fileVersion: 1, sizeBytes: fakePdf().byteLength });
 
     const row = await env.DB.prepare('SELECT r2_key, search_text FROM sheets WHERE id = ?').bind(sheet.id).first();
-    expect(row).toEqual({ r2_key: `sheets/${sheet.id}/1.pdf`, search_text: 'gloria a deus gloria natal' });
+    expect(row).toEqual({ r2_key: keyOf(sheet.id), search_text: 'gloria a deus gloria natal' });
 
-    const object = await env.SHEETS.get(`sheets/${sheet.id}/1.pdf`);
+    const object = await env.SHEETS.get(keyOf(sheet.id));
     expect(object?.httpMetadata?.contentType).toBe('application/pdf');
     expect(new Uint8Array(await object!.arrayBuffer())).toEqual(fakePdf());
   });
@@ -160,7 +163,7 @@ describe('DELETE /api/sheets/:id', () => {
     const res = await call(`/api/sheets/${sheet.id}`, { method: 'DELETE' });
     expect(res.status).toBe(204);
     expect((await call(`/api/sheets/${sheet.id}`)).status).toBe(404);
-    expect(await env.SHEETS.get(`sheets/${sheet.id}/1.pdf`)).toBeNull();
+    expect(await env.SHEETS.get(keyOf(sheet.id))).toBeNull();
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM sheet_tags').first('n')).toBe(0);
   });
 
@@ -168,7 +171,7 @@ describe('DELETE /api/sheets/:id', () => {
     const sheet = await upload();
     const now = new Date().toISOString();
     const mass = (id: string, name: string, date: string) => [
-      env.DB.prepare('INSERT INTO masses (id, name, date, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').bind(id, name, date, now, now),
+      env.DB.prepare('INSERT INTO masses (id, owner_id, name, date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, owner.id, name, date, now, now),
       env.DB.prepare('INSERT INTO mass_sections (id, mass_id, kind, position) VALUES (?, ?, ?, 0)').bind(`${id}-s`, id, 'entrance'),
       env.DB.prepare('INSERT INTO mass_items (id, section_id, sheet_id, position) VALUES (?, ?, ?, 0)').bind(`${id}-i`, `${id}-s`, sheet.id),
     ];
@@ -183,7 +186,7 @@ describe('DELETE /api/sheets/:id', () => {
         { id: 'm2', name: 'Advento', date: '2026-11-29' },
       ],
     });
-    expect(await env.SHEETS.get(`sheets/${sheet.id}/1.pdf`)).not.toBeNull();
+    expect(await env.SHEETS.get(keyOf(sheet.id))).not.toBeNull();
   });
 
   it('returns 404 for unknown sheets', async () => {

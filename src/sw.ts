@@ -13,12 +13,8 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: str
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-// App navigations get the cached shell, except API calls and `?reauth=` (Access login).
-registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('/index.html'), {
-    denylist: [/^\/api\//, /[?&]reauth=/],
-  }),
-);
+// App navigations get the cached shell, except API calls.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
 
 const origin = self.location.origin;
 

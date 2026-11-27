@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
 import { ERROR_CODES } from '../../shared/api';
+import { QUOTA_BYTES, QUOTA_SHEETS } from '../../shared/auth';
+import { usageOf } from '../db/users';
 import { MAX_PDF_BYTES, sheetPatchSchema, tagsSchema, titleFromFileName, titleSchema } from '../../shared/sheets';
 import {
   deleteSheetRow,
@@ -19,15 +21,15 @@ import { parseOr422, readJson } from '../validate';
 
 const nowIso = () => new Date().toISOString();
 
-async function requireSheet(db: D1Database, id: string) {
-  const sheet = await getSheet(db, id);
+async function requireSheet(db: D1Database, ownerId: string, id: string) {
+  const sheet = await getSheet(db, ownerId, id);
   if (!sheet) throw new HttpError(404, ERROR_CODES.NOT_FOUND, 'Cifra não encontrada.');
   return sheet;
 }
 
 export const sheetRoutes = new Hono<AppEnv>()
   .get('/sheets', async (c) => {
-    const sheets = await listSheets(c.env.DB, { q: c.req.query('q'), tag: c.req.query('tag') });
+    const sheets = await listSheets(c.env.DB, c.get('user').id, { q: c.req.query('q'), tag: c.req.query('tag') });
     return c.json({ sheets: sheets.map(publicSheet) });
   })
 
@@ -63,33 +65,39 @@ export const sheetRoutes = new Hono<AppEnv>()
       form.getAll('tags').filter((t): t is string => typeof t === 'string'),
     );
 
+    const ownerId = c.get('user').id;
+    const usage = await usageOf(c.env.DB, ownerId);
+    if (usage.sheets >= QUOTA_SHEETS || usage.bytes + bytes.byteLength > QUOTA_BYTES) {
+      throw new HttpError(413, ERROR_CODES.QUOTA_EXCEEDED, 'Seu espaço de cifras está cheio.');
+    }
+
     const id = crypto.randomUUID();
-    const r2Key = r2KeyFor(id, 1);
+    const r2Key = r2KeyFor(ownerId, id, 1);
     await c.env.SHEETS.put(r2Key, bytes, {
       httpMetadata: { contentType: 'application/pdf' },
-      customMetadata: { sheetId: id, originalName: file.name.slice(0, 200) },
+      customMetadata: { sheetId: id, ownerId, originalName: file.name.slice(0, 200) },
     });
     try {
-      await insertSheet(c.env.DB, { id, title, tags, r2Key, sizeBytes: bytes.byteLength, now: nowIso() });
+      await insertSheet(c.env.DB, { id, ownerId, title, tags, r2Key, sizeBytes: bytes.byteLength, now: nowIso() });
     } catch (err) {
       await c.env.SHEETS.delete(r2Key); // don't leave orphaned bytes behind
       throw err;
     }
 
-    return c.json(publicSheet(await requireSheet(c.env.DB, id)), 201);
+    return c.json(publicSheet(await requireSheet(c.env.DB, ownerId, id)), 201);
   })
 
-  .get('/sheets/:id', async (c) => c.json(publicSheet(await requireSheet(c.env.DB, c.req.param('id')))))
+  .get('/sheets/:id', async (c) => c.json(publicSheet(await requireSheet(c.env.DB, c.get('user').id, c.req.param('id')))))
 
   .patch('/sheets/:id', async (c) => {
     const patch = parseOr422(sheetPatchSchema, await readJson(c.req));
-    const current = await requireSheet(c.env.DB, c.req.param('id'));
+    const current = await requireSheet(c.env.DB, c.get('user').id, c.req.param('id'));
     await updateSheet(c.env.DB, current, patch, nowIso());
-    return c.json(publicSheet(await requireSheet(c.env.DB, current.id)));
+    return c.json(publicSheet(await requireSheet(c.env.DB, c.get('user').id, current.id)));
   })
 
   .delete('/sheets/:id', async (c) => {
-    const sheet = await requireSheet(c.env.DB, c.req.param('id'));
+    const sheet = await requireSheet(c.env.DB, c.get('user').id, c.req.param('id'));
     const inUse = () => massesUsingSheet(c.env.DB, sheet.id);
     const sheetInUse = async (masses: Awaited<ReturnType<typeof inUse>>) =>
       c.json(
@@ -114,7 +122,7 @@ export const sheetRoutes = new Hono<AppEnv>()
   })
 
   .get('/sheets/:id/file', async (c) => {
-    const sheet = await requireSheet(c.env.DB, c.req.param('id'));
+    const sheet = await requireSheet(c.env.DB, c.get('user').id, c.req.param('id'));
     const v = c.req.query('v');
     const versioned = v !== undefined;
     if (versioned && v !== String(sheet.fileVersion)) {
@@ -139,4 +147,4 @@ export const sheetRoutes = new Hono<AppEnv>()
     return new Response(object.body, { status: 200, headers });
   })
 
-  .get('/tags', async (c) => c.json({ tags: await listTags(c.env.DB) }));
+  .get('/tags', async (c) => c.json({ tags: await listTags(c.env.DB, c.get('user').id) }));

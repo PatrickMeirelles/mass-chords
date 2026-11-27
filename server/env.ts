@@ -2,18 +2,30 @@
 export interface Env {
   DB: D1Database;
   SHEETS: R2Bucket;
-  /** e.g. "myteam.cloudflareaccess.com" (with or without https://). */
-  ACCESS_TEAM_DOMAIN?: string;
-  /** Application Audience (AUD) tag of the Access application. */
-  ACCESS_AUD?: string;
-  /** Optional second allowlist, comma separated. */
-  ALLOWED_EMAILS?: string;
-  /** "dev" skips JWT verification. Only ever set in .dev.vars. */
+  /** Cloudflare Turnstile secret (Pages secret). Required for sign-up outside dev mode. */
+  TURNSTILE_SECRET?: string;
+  /**
+   * "dev" (only in .dev.vars) relaxes the session cookie for http://localhost and skips
+   * Turnstile. It never bypasses authentication.
+   */
   AUTH_MODE?: string;
+  /**
+   * PBKDF2 iterations for new hashes (default and max 100000). Lower it only if the
+   * free plan's 10 ms CPU limit is hit (spec 0002 §7); old hashes keep working and
+   * are upgraded on login when it is raised again. Tests use 1000.
+   */
+  PBKDF2_ITERATIONS?: string;
+}
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  displayName: string;
 }
 
 export interface Variables {
-  email: string;
+  user: SessionUser;
+  sessionHash: string;
 }
 
 export type AppEnv = { Bindings: Env; Variables: Variables };

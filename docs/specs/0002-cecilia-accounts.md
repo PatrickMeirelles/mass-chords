@@ -267,8 +267,23 @@ Each ends with green tests and build, then a stop for review and commit.
 2. **Accounts backend** — migration 0002, password hashing, sessions, auth routes,
    Origin check, rate limit, Turnstile verification, quotas, ownership on every query,
    two-user isolation tests. Access/JWT code removed.
+   Implementation notes: `owner_id` is added with `ALTER TABLE … DEFAULT 'legacy'`
+   (SQLite cannot add a REFERENCES column with a default, and a table rebuild would
+   cascade-delete Mass sections); ownership is enforced by triggers instead: owner must
+   exist, deleting a user deletes their data, a Mass item must use a sheet of the same
+   owner. The common-password list is a short curated one (incl. Brazilian favourites),
+   not 1,000 entries. PBKDF2 at 100k iterations measured ~9 ms in Node on the owner's
+   machine (workerd's clock does not advance during pure CPU work, so it cannot be timed
+   in tests): borderline for the free plan, hence `PBKDF2_ITERATIONS` is a documented
+   knob and Workers Paid the fallback; still to be confirmed on a real deployment.
 3. **Login & sign-up UI** — `/entrar`, `/cadastro`, route guard, logout (+ all devices),
    change name/password in Ajustes, offline remembered user, cache wipe on logout,
    README rewrite (no Access; Turnstile + optional Resend setup; custom domain via CNAME).
+   Implementation notes: the Turnstile site key comes from `VITE_TURNSTILE_SITE_KEY`
+   (`.env.production`); without it (local dev) no widget is shown and the dev server
+   skips the check. `?volta=` only accepts in-app paths (no open redirect). A 401 with
+   a code other than `UNAUTHENTICATED` (wrong password) is a normal error, not an
+   expired session. `npm run db:claim-legacy -- <email>` moves pre-0002 data to an
+   account. Resend setup is documented with milestone 4.
 4. **Conheça o Cecília** — `/sobre`, Pix copy + QR, links; (+ password reset by email if
    approved in §10.1).

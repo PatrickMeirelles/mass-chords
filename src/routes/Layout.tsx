@@ -2,10 +2,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { APP_SHORT_NAME } from '../../shared/app';
 import { Icon, type IconName } from '../components/Icon';
 import { Toaster } from '../components/Toaster';
-import { SessionExpiredError } from '../lib/api';
-import { useMe } from '../lib/me';
 import { useOnline } from '../lib/online';
-import { reauthenticate } from '../lib/reauth';
 import { useRobots } from '../lib/robots';
 import { applyUpdate, useUpdateAvailable } from '../offline/register';
 
@@ -14,17 +11,6 @@ const NAV: { to: string; label: string; icon: IconName; match: (path: string) =>
   { to: '/biblioteca', label: 'Biblioteca', icon: 'library', match: (p) => p.startsWith('/biblioteca') },
   { to: '/ajustes', label: 'Ajustes', icon: 'settings', match: (p) => p.startsWith('/ajustes') },
 ];
-
-function SessionBanner() {
-  const me = useMe();
-  if (!(me.error instanceof SessionExpiredError)) return null;
-  return (
-    <button type="button" className="banner banner--warning" onClick={() => reauthenticate()}>
-      <Icon name="alert" size={18} />
-      {me.error.message}
-    </button>
-  );
-}
 
 function StatusBanners() {
   const online = useOnline();
@@ -53,7 +39,7 @@ export function Layout() {
   return (
     <div className="shell">
       <nav className="nav" aria-label="Principal">
-        <Link to="/" className="nav__brand" aria-label="Cecília — página inicial">
+        <Link to="/missas" className="nav__brand" aria-label="Cecília — Missas">
           <span className="nav__logo">
             <Icon name="masses" size={18} />
           </span>
@@ -74,7 +60,6 @@ export function Layout() {
         ))}
       </nav>
       <main className="content">
-        <SessionBanner />
         <StatusBanners />
         <Outlet />
       </main>

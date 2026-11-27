@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Harpa com rosas e lírios — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3.2s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .5s; } .d3 { animation-delay: 1s; } .d4 { animation-delay: 1.5s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <circle class="d soft" pathLength="1" cx="330" cy="400" r="232"/>
+  <circle class="d d2 soft" pathLength="1" cx="330" cy="400" r="214"/>
+  <path class="d" pathLength="1" d="M182 700 V230 M210 700 V236"/>
+  <path class="d d2" pathLength="1" d="M172 236 h48 M176 226 c4 -18 36 -18 40 0"/>
+  <path class="d d2" pathLength="1" d="M164 700 h88 v18 h-88 Z M150 718 h116 v14 h-116 Z"/>
+  <path class="d" pathLength="1" d="M196 214 C262 150 320 262 384 236 C424 220 452 206 474 250"/>
+  <path class="d d2 soft" pathLength="1" d="M196 228 C262 164 320 276 384 250 C424 234 452 220 470 260"/>
+  <path class="d d3" pathLength="1" d="M474 250 c10 18 -4 34 -18 28 c-10 -4 -10 -18 0 -20 c6 -1 9 6 5 9"/>
+  <path class="d" pathLength="1" d="M468 262 L218 700 M484 272 L244 700"/>
+  <path class="d d3 soft" pathLength="1" d="M222 213.0 V689.0"/>
+  <circle class="d d4" pathLength="1" cx="222" cy="689.0" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M238 210.0 V661.0"/>
+  <circle class="d d4" pathLength="1" cx="238" cy="661.0" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M254 211.5 V632.9"/>
+  <circle class="d d4" pathLength="1" cx="254" cy="632.9" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M270 216.6 V604.9"/>
+  <circle class="d d4" pathLength="1" cx="270" cy="604.9" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M286 224.2 V576.9"/>
+  <circle class="d d4" pathLength="1" cx="286" cy="576.9" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M302 233.0 V548.8"/>
+  <circle class="d d4" pathLength="1" cx="302" cy="548.8" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M318 241.8 V520.8"/>
+  <circle class="d d4" pathLength="1" cx="318" cy="520.8" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M334 249.4 V492.8"/>
+  <circle class="d d4" pathLength="1" cx="334" cy="492.8" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M350 254.5 V464.7"/>
+  <circle class="d d4" pathLength="1" cx="350" cy="464.7" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M366 255.9 V436.7"/>
+  <circle class="d d4" pathLength="1" cx="366" cy="436.7" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M382 252.7 V408.7"/>
+  <circle class="d d4" pathLength="1" cx="382" cy="408.7" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M398 246.4 V380.6"/>
+  <circle class="d d4" pathLength="1" cx="398" cy="380.6" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M414 240.5 V352.6"/>
+  <circle class="d d4" pathLength="1" cx="414" cy="352.6" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M430 236.9 V324.6"/>
+  <circle class="d d4" pathLength="1" cx="430" cy="324.6" r="1.6"/>
+  <path class="d d3 soft" pathLength="1" d="M446 237.9 V296.5"/>
+  <circle class="d d4" pathLength="1" cx="446" cy="296.5" r="1.6"/>
+  <path class="d d3" pathLength="1" d="M206 300 a12 12 0 1 0 24 0 a8 8 0 1 0 -16 0 a4 4 0 1 0 8 0"/>
+  <path class="d d4 soft" pathLength="1" d="M208 316 q-14 18 -30 14 q12 -16 30 -14"/>
+  <path class="d d3" pathLength="1" d="M162 400 a12 12 0 1 0 24 0 a8 8 0 1 0 -16 0 a4 4 0 1 0 8 0"/>
+  <path class="d d4 soft" pathLength="1" d="M184 416 q14 18 30 14 q-12 -16 -30 -14"/>
+  <path class="d d3" pathLength="1" d="M206 500 a12 12 0 1 0 24 0 a8 8 0 1 0 -16 0 a4 4 0 1 0 8 0"/>
+  <path class="d d4 soft" pathLength="1" d="M208 516 q-14 18 -30 14 q12 -16 30 -14"/>
+  <path class="d d3" pathLength="1" d="M162 600 a12 12 0 1 0 24 0 a8 8 0 1 0 -16 0 a4 4 0 1 0 8 0"/>
+  <path class="d d4 soft" pathLength="1" d="M184 616 q14 18 30 14 q-12 -16 -30 -14"/>
+  <path class="d d4 soft" pathLength="1" d="M196 640 C230 600 162 560 196 520 C230 480 162 440 196 400 C230 360 162 320 196 280"/>
+  <g class="soft">
+  <path class="d d2" pathLength="1" d="M520 790 C506 740 492 690 486 640"/>
+  <path class="d d3" pathLength="1" d="M486 640 c-6 -24 -26 -34 -42 -28 c12 6 24 16 34 32 M486 640 c0 -26 10 -44 24 -50 c-2 14 -8 32 -18 48 M486 640 c16 -14 34 -14 46 -4 c-14 2 -30 8 -42 18"/>
+  <path class="d d4" pathLength="1" d="M506 740 c22 -6 36 -22 40 -42 c-20 6 -34 20 -40 42 M494 690 c-20 -8 -32 -22 -34 -40 c18 8 30 20 34 40"/>
+  <path class="d d2" pathLength="1" d="M120 790 C126 760 132 740 140 722"/>
+  <path class="d d4" pathLength="1" d="M128 762 c-20 -4 -34 -18 -38 -36 c18 4 32 16 38 36"/>
+  </g>
+  <g class="soft">
+  <path class="d d4" pathLength="1" transform="translate(470 160) scale(1)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(530 210) scale(0.85)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(420 110) scale(0.75)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(80 300) scale(0.9)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(96 460) scale(0.8)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  </g>
+</svg>

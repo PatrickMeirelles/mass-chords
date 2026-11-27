@@ -89,6 +89,8 @@
   padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem 0;
 }
 .landing__brand {
+  color: inherit;
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;

@@ -1,19 +1,21 @@
-# Mass Chords — "Cifras da Missa"
+# Cecília — Cifras da Missa
 
-Private, mobile-first PWA that replaces the binder of PDF chord sheets used at Mass:
-a library of PDFs, Masses built section by section, a full-screen **Modo Missa** and
-offline download for the moment the church has no signal.
+Mobile-first PWA, named after Saint Cecilia, that replaces the binder of PDF chord
+sheets used at Mass: a private library of PDFs per account, Masses built section by
+section, a full-screen **Modo Missa** and offline download for the moment the church
+has no signal. Public landing page at `/`; everything else needs an account.
 
-- Scope and design: [`docs/specs/0001-mvp.md`](docs/specs/0001-mvp.md)
+- Scope and design: [`docs/specs/0001-mvp.md`](docs/specs/0001-mvp.md),
+  [`docs/specs/0002-cecilia-accounts.md`](docs/specs/0002-cecilia-accounts.md)
 - Agent/contributor rules: [`CLAUDE.md`](CLAUDE.md)
 
 **Stack:** Vite + React + TypeScript · Cloudflare Pages Functions (Hono) · D1 · R2 ·
-Cloudflare Access (+ JWT validation in Functions) · pdf.js · vite-plugin-pwa ·
+own accounts (PBKDF2 + session cookies, Turnstile) · pdf.js · vite-plugin-pwa ·
 Vitest + `@cloudflare/vitest-plugin`.
 
 > The PDFs are copyrighted. The R2 bucket is private and the bytes are only served by
-> the authenticated API (`GET /api/sheets/:id/file`). Never enable public access or an
-> `r2.dev` URL on the bucket.
+> the authenticated API (`GET /api/sheets/:id/file`), to their owner only. Never enable
+> public access or an `r2.dev` URL on the bucket.
 
 ---
 
@@ -24,8 +26,8 @@ emulates D1 and R2 on disk (`.wrangler/`).
 
 ```sh
 npm install
-cp .dev.vars.example .dev.vars      # AUTH_MODE=dev → skips Access, fixed user dev@localhost.test
-npm run db:migrate:local            # create the local D1 schema
+cp .dev.vars.example .dev.vars      # AUTH_MODE=dev → cookie works on http://localhost, no Turnstile
+npm run db:migrate:local            # create / upgrade the local D1 schema
 ```
 
 Two terminals:
@@ -35,8 +37,17 @@ npm run dev:api   # Pages Functions + local D1/R2 on http://localhost:8788
 npm run dev       # Vite with hot reload on http://localhost:5173 (proxies /api → 8788)
 ```
 
-Open http://localhost:5173. Use `npm run dev -- --host` to open it from a phone on the
-same Wi-Fi (http://<your-ip>:5173).
+Open http://localhost:5173 and create a local account at **Criar conta** (dev mode does
+not skip login). Use `npm run dev -- --host` to open it from a phone on the same Wi-Fi
+(http://<your-ip>:5173).
+
+**Data from before accounts:** sheets and Masses created before migration 0002 belong
+to a placeholder owner (`legacy`). After creating your account, move them to it:
+
+```sh
+npm run db:claim-legacy -- you@example.com            # local database
+npm run db:claim-legacy -- you@example.com --remote   # production (only if needed)
+```
 
 **Offline / service worker locally:** the service worker is only built in production
 mode, and browsers only allow it on HTTPS or `localhost`. To try offline on the
@@ -116,42 +127,31 @@ npx wrangler pages project create mass-chords --production-branch main
 `wrangler.toml` is the source of truth for the project: bindings (`DB`, `SHEETS`) and
 vars come from it on every deploy, so they cannot be edited in the dashboard.
 
-### 2.5 Cloudflare Access (who can open the app)
+### 2.5 Turnstile (bot protection on sign-up)
 
-1. Dashboard → **Zero Trust**. The first time, pick a team name (e.g. `cifras`) and the
-   **Free** plan (up to 50 users). Your team domain is `<team>.cloudflareaccess.com`.
-2. **Settings → Authentication → Login methods**: make sure **One-time PIN** is enabled
-   (a code is emailed; no passwords to manage).
-3. **Access → Applications → Add an application → Self-hosted**:
-   - Application name: `Cifras da Missa`
-   - Session duration: **1 month** (a login never interrupts a Mass)
-   - Public hostnames — add both:
-     - `mass-chords.pages.dev`
-     - `*.mass-chords.pages.dev` (preview deployments)
-   - Policy: **Allow**, include **Emails** → the people who may use the app.
-4. Open the application's overview and copy the **Application Audience (AUD) Tag**.
-5. Fill `wrangler.toml` and commit:
+Sign-up is open to anyone, so it is protected by Cloudflare Turnstile (free).
 
-   ```toml
-   [vars]
-   ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
-   ACCESS_AUD = "<AUD tag>"
-   ```
-
-   Both are public identifiers. If they are empty the API refuses every request with
-   `500 AUTH_MISCONFIGURED` (fail closed) — that is the expected state before this step.
-
-6. Optional second allowlist enforced by the API itself (defense in depth), stored as a
-   secret so emails stay out of git:
+1. Dashboard → **Turnstile → Add widget**: name `Cecília`, hostnames
+   `mass-chords.pages.dev` (and your custom domain later), mode **Managed**.
+2. Copy the **site key** (public) into `.env.production` (gitignored, used by
+   `npm run build`):
 
    ```sh
-   npx wrangler pages secret put ALLOWED_EMAILS --project-name mass-chords
-   # value: ana@example.com,joao@example.com
+   echo "VITE_TURNSTILE_SITE_KEY=<site key>" > .env.production
    ```
 
-   Keep it in sync with the Access policy, or leave it unset.
+3. Store the **secret key** as a Pages secret:
 
-Never set `AUTH_MODE` in production: it only exists in the local `.dev.vars`.
+   ```sh
+   npx wrangler pages secret put TURNSTILE_SECRET --project-name mass-chords
+   ```
+
+Without the secret, sign-up answers `500 AUTH_MISCONFIGURED` (fail closed); login keeps
+working. Never set `AUTH_MODE` in production: it only exists in the local `.dev.vars`.
+
+**Remove Cloudflare Access** if you configured it for the earlier version (Zero Trust →
+Access → Applications → delete "Cifras da Missa"): the landing page and the login must
+be public now.
 
 ### 2.6 Deploy
 
@@ -159,12 +159,16 @@ Never set `AUTH_MODE` in production: it only exists in the local `.dev.vars`.
 npm run deploy
 ```
 
-Open https://mass-chords.pages.dev, log in with the emailed code, and check:
+Open https://mass-chords.pages.dev and check:
 
-- **Ajustes** shows your email (auth works end to end).
+- The landing page shows; **Criar conta** works (Turnstile appears) and opens **Missas**.
 - Upload a PDF in **Biblioteca**, build a Mass, open **Tocar**.
-- `https://mass-chords.pages.dev/api/me` in a private window redirects to the Access
-  login (nothing is reachable without it).
+- `https://mass-chords.pages.dev/api/me` in a private window answers `401` (nothing is
+  reachable without a session), and a second account sees none of the first one's data.
+- Sign-up/login stay fast. If they fail with error 1102 ("Worker exceeded CPU"), the
+  password hashing is over the free plan's 10 ms CPU limit: switch the account to the
+  **Workers Paid** plan (US$ 5/month), or set a lower `PBKDF2_ITERATIONS` var
+  (spec 0002 §7).
 
 ---
 
@@ -213,27 +217,25 @@ section, screen stays on, dark mode, rotate.
 
 ## 5. Custom domain (optional, later)
 
-Cloudflare Access only protects hostnames that live on a Cloudflare zone, so to use a
-subdomain of an existing domain (e.g. `cifras.<astrophage-domain>`):
+Without Cloudflare Access there is no need to move the domain's DNS to Cloudflare. To
+use e.g. `cifras.<astrophage-domain>`:
 
-1. Add the domain to Cloudflare (**Add a site**, Free plan) and change the nameservers
-   at the registrar to the two Cloudflare gives you. Recreate any existing DNS records
-   first (Cloudflare imports most of them; check email/MX records carefully).
-2. **Pages → mass-chords → Custom domains → Set up a domain** → `cifras.<domain>`.
-3. **Zero Trust → Access → Applications → Cifras da Missa** → add the hostname
-   `cifras.<domain>` to the same application. Keep the `pages.dev` hostnames there too,
-   so the `pages.dev` address stays protected.
-4. Nothing changes in the code or `wrangler.toml` (the same team domain and AUD apply).
+1. **Pages → mass-chords → Custom domains → Set up a domain** → `cifras.<domain>`.
+2. At the domain's current DNS provider, add the `CNAME` record Cloudflare shows
+   (`cifras` → `mass-chords.pages.dev`). Cloudflare issues the HTTPS certificate.
+3. Add the hostname to the Turnstile widget (§2.5).
 
-Offline downloads are stored per address: after switching, download the Masses again
-from the new address.
+Accounts work on both addresses, but sessions and offline downloads are stored per
+address: sign in and download the Masses again on the new one.
 
 ---
 
 ## 6. Free-tier fit
 
-Expected use: a handful of people, a few hundred PDFs (0.1–2 MB), a few hundred API
-requests per Mass. Free allowances at the time of writing (check the linked pages):
+Expected use: a few dozen people, each with a few hundred PDFs (0.1–2 MB), a few
+hundred API requests per Mass. Each account has a quota of 500 MB / 1,000 PDFs, so R2
+stays within the free 10 GB for ~20 heavy or hundreds of typical libraries. Budget
+if needed: Workers Paid (US$ 5/month) — see spec 0002 §7. Free allowances at the time of writing (check the linked pages):
 
 | Service | Free allowance | Our use |
 |---|---|---|
@@ -241,7 +243,7 @@ requests per Mass. Free allowances at the time of writing (check the linked page
 | [Functions / Workers](https://developers.cloudflare.com/workers/platform/pricing/) | 100,000 requests/day | hundreds/day |
 | [D1](https://developers.cloudflare.com/d1/platform/pricing/) | 5 M rows read/day, 100 k rows written/day, 5 GB | tiny |
 | [R2](https://developers.cloudflare.com/r2/pricing/) | 10 GB-month, 1 M writes, 10 M reads/month, free egress | < 1 GB |
-| [Access](https://www.cloudflare.com/plans/zero-trust-services/) | up to 50 users | a few |
+| [Turnstile](https://developers.cloudflare.com/turnstile/) | free | sign-ups only |
 
 Versioned PDF URLs are cached immutably in the browser and by the service worker, so
 each PDF is read from R2 roughly once per device and version.
@@ -252,10 +254,12 @@ each PDF is read from R2 roughly once per device and version.
 
 | Symptom | Cause / fix |
 |---|---|
-| API returns `500 AUTH_MISCONFIGURED` | `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` empty in `wrangler.toml` → fill and redeploy |
-| API returns `401` right after login | AUD tag copied from another application, or team domain typo |
-| API returns `403 FORBIDDEN` | email missing from the `ALLOWED_EMAILS` secret |
-| "Sua sessão expirou" banner | Access session ended → tap it to log in again |
+| Sign-up returns `500 AUTH_MISCONFIGURED` | `TURNSTILE_SECRET` secret missing → §2.5 |
+| Sign-up says it could not confirm you are not a robot | site key / secret mismatch, or hostname missing in the Turnstile widget |
+| Error 1102 at login or sign-up | CPU limit of the free plan → Workers Paid or lower `PBKDF2_ITERATIONS` (§2.6) |
+| `429 RATE_LIMITED` at login | 10 wrong passwords for that email in 15 min (or 30 per IP) → wait |
+| `403` on every save | request without the app's own `Origin` (proxy or custom domain misconfigured) |
+| Asked to log in again | session ended (60 days without use, "Sair de todos os aparelhos" or password change) |
 | `D1_ERROR: no such table` | run `npm run db:migrate:remote` |
 | Offline badge never appears | browser without service worker support, or page not on HTTPS/localhost |
 | Old version keeps showing | tap "Nova versão disponível", or close all tabs of the app |

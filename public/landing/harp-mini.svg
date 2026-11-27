@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none" stroke="#c98f4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Harpa — desenho simples</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .3s; } .d3 { animation-delay: .6s; }
+    .thin { stroke-width: 2; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <path class="d" pathLength="1" d="M30 122 V32"/>
+  <path class="d" pathLength="1" d="M30 32 C48 14 64 42 80 35 C90 31 96 28 100 40"/>
+  <path class="d" pathLength="1" d="M100 40 L38 122"/>
+  <path class="d d2" pathLength="1" d="M20 124 H58"/>
+  <path class="d d2 thin" pathLength="1" d="M46 34 V108.4"/>
+  <path class="d d2 thin" pathLength="1" d="M58 36 V92.5"/>
+  <path class="d d2 thin" pathLength="1" d="M70 41 V76.7"/>
+  <path class="d d2 thin" pathLength="1" d="M82 39 V60.8"/>
+  <path class="d d2 thin" pathLength="1" d="M92 37 V47.6"/>
+  <path class="d d3 thin" pathLength="1" d="M23 74 a7 7 0 1 0 14 0 a4.5 4.5 0 1 0 -9 0"/>
+  <path class="d d3 thin" pathLength="1" d="M100 96 a4 3 -20 1 0 8 0 a4 3 -20 1 0 -8 0 M108 95 V76 c3 4 8 5 8 12"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none" stroke="#c98f4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <title>Coroa de rosas sobre um órgão — desenho simples</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.8s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .3s; } .d3 { animation-delay: .6s; }
+    .thin { stroke-width: 2; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <path class="d thin" pathLength="1" d="M18 132 V64 C18 36 38 18 60 9 C82 18 102 36 102 64 V132"/>
+  <circle class="d" pathLength="1" cx="60" cy="50" r="17"/>
+  <circle class="d d3 thin" pathLength="1" cx="60" cy="33" r="4"/>
+  <circle class="d d3 thin" pathLength="1" cx="77" cy="50" r="4"/>
+  <circle class="d d3 thin" pathLength="1" cx="60" cy="67" r="4"/>
+  <circle class="d d3 thin" pathLength="1" cx="43" cy="50" r="4"/>
+  <path class="d d2" pathLength="1" d="M36 118 V104 a3 3 0 0 1 6 0 V118"/>
+  <path class="d d2" pathLength="1" d="M47 118 V94 a3 3 0 0 1 6 0 V118"/>
+  <path class="d d2" pathLength="1" d="M58 118 V86 a3 3 0 0 1 6 0 V118"/>
+  <path class="d d2" pathLength="1" d="M69 118 V94 a3 3 0 0 1 6 0 V118"/>
+  <path class="d d2" pathLength="1" d="M80 118 V104 a3 3 0 0 1 6 0 V118"/>
+  <path class="d d2" pathLength="1" d="M30 118 H90 V128 H30 Z"/>
+</svg>

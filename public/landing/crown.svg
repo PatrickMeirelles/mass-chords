@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Coroa de rosas e lírios de Santa Cecília sobre um órgão — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3.2s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .5s; } .d3 { animation-delay: 1s; } .d4 { animation-delay: 1.5s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <path class="d soft" pathLength="1" d="M120 760 V330 C120 190 210 110 300 70 C390 110 480 190 480 330 V760"/>
+  <path class="d d2 soft" pathLength="1" d="M140 760 V336 C140 206 222 132 300 94 C378 132 460 206 460 336 V760"/>
+  <path class="d d2" pathLength="1" d="M174 640 V470 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M178 540 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M202 640 V420 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M206 490 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M230 640 V380 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M234 450 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M258 640 V350 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M262 420 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M286 640 V330 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M290 400 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M314 640 V350 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M318 420 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M342 640 V380 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M346 450 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M370 640 V420 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M374 490 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M398 640 V470 a11.0 11.0 0 0 1 22 0 V640"/>
+  <path class="d d3 soft" pathLength="1" d="M402 540 q7.0 -10 14 0"/>
+  <path class="d d2" pathLength="1" d="M156 640 H444 V700 a8 8 0 0 1 -8 8 H164 a8 8 0 0 1 -8 -8 Z"/>
+  <path class="d d3 soft" pathLength="1" d="M156 660 H444 M176 660 V700 M194 660 V700 M212 660 V700 M230 660 V700 M248 660 V700 M266 660 V700 M284 660 V700 M302 660 V700 M320 660 V700 M338 660 V700 M356 660 V700 M374 660 V700 M392 660 V700 M410 660 V700 M428 660 V700"/>
+  <circle class="d" pathLength="1" cx="300" cy="214" r="92"/>
+  <circle class="d d2 soft" pathLength="1" cx="300" cy="214" r="82"/>
+  <path class="d d3" pathLength="1" d="M287.0 122.0 a13 13 0 1 0 26 0 a9 9 0 1 0 -18 0 a5 5 0 1 0 10 0"/>
+  <path class="d d4 soft" pathLength="1" d="M318.9 123.4 q-2.5 7.6 19.0 6.2 q2.5 -7.6 -19.0 -6.2"/>
+  <path class="d d4 soft" pathLength="1" d="M354.1 139.6 Q368.4 135.2 367.0 121.8 Q353.8 124.6 354.1 139.6 M354.1 139.6 L369.4 118.5"/>
+  <path class="d d4 soft" pathLength="1" d="M368.6 151.8 q-6.5 4.7 11.8 16.2 q6.5 -4.7 -11.8 -16.2"/>
+  <path class="d d3" pathLength="1" d="M374.5 185.6 a13 13 0 1 0 26 0 a9 9 0 1 0 -18 0 a5 5 0 1 0 10 0"/>
+  <path class="d d4 soft" pathLength="1" d="M392.0 204.0 q-8.0 -0.0 -0.0 20.0 q8.0 0.0 0.0 -20.0"/>
+  <path class="d d4 soft" pathLength="1" d="M387.5 242.4 Q396.1 254.7 408.4 249.2 Q401.7 237.6 387.5 242.4 M387.5 242.4 L412.2 250.5"/>
+  <path class="d d4 soft" pathLength="1" d="M380.3 260.0 q-6.5 -4.7 -11.8 16.2 q6.5 4.7 11.8 -16.2"/>
+  <path class="d d3" pathLength="1" d="M341.1 288.4 a13 13 0 1 0 26 0 a9 9 0 1 0 -18 0 a5 5 0 1 0 10 0"/>
+  <path class="d d4 soft" pathLength="1" d="M337.9 298.4 q-2.5 -7.6 -19.0 6.2 q2.5 7.6 19.0 -6.2"/>
+  <path class="d d4 soft" pathLength="1" d="M300.0 306.0 Q291.0 318.0 300.0 328.0 Q309.0 318.0 300.0 306.0 M300.0 306.0 L300.0 332.0"/>
+  <path class="d d4 soft" pathLength="1" d="M281.1 304.6 q2.5 -7.6 -19.0 -6.2 q-2.5 7.6 19.0 6.2"/>
+  <path class="d d3" pathLength="1" d="M232.9 288.4 a13 13 0 1 0 26 0 a9 9 0 1 0 -18 0 a5 5 0 1 0 10 0"/>
+  <path class="d d4 soft" pathLength="1" d="M231.4 276.2 q6.5 -4.7 -11.8 -16.2 q-6.5 4.7 11.8 16.2"/>
+  <path class="d d4 soft" pathLength="1" d="M212.5 242.4 Q198.3 237.6 191.6 249.2 Q203.9 254.7 212.5 242.4 M212.5 242.4 L187.8 250.5"/>
+  <path class="d d4 soft" pathLength="1" d="M208.0 224.0 q8.0 -0.0 -0.0 -20.0 q-8.0 0.0 0.0 20.0"/>
+  <path class="d d3" pathLength="1" d="M199.5 185.6 a13 13 0 1 0 26 0 a9 9 0 1 0 -18 0 a5 5 0 1 0 10 0"/>
+  <path class="d d4 soft" pathLength="1" d="M219.7 168.0 q6.5 4.7 11.8 -16.2 q-6.5 -4.7 -11.8 16.2"/>
+  <path class="d d4 soft" pathLength="1" d="M245.9 139.6 Q246.2 124.6 233.0 121.8 Q231.6 135.2 245.9 139.6 M245.9 139.6 L230.6 118.5"/>
+  <path class="d d4 soft" pathLength="1" d="M262.1 129.6 q2.5 7.6 19.0 -6.2 q-2.5 -7.6 -19.0 6.2"/>
+  <path class="d d4 soft" pathLength="1" d="M200.1 144.0 L175.5 126.8"/>
+  <path class="d d4 soft" pathLength="1" d="M227.1 116.1 L209.2 92.1"/>
+  <path class="d d4 soft" pathLength="1" d="M261.6 98.2 L252.2 69.7"/>
+  <path class="d d4 soft" pathLength="1" d="M300.0 92.0 L300.0 62.0"/>
+  <path class="d d4 soft" pathLength="1" d="M338.4 98.2 L347.8 69.7"/>
+  <path class="d d4 soft" pathLength="1" d="M372.9 116.1 L390.8 92.1"/>
+  <path class="d d4 soft" pathLength="1" d="M399.9 144.0 L424.5 126.8"/>
+  <g class="soft">
+    <path class="d d2" pathLength="1" d="M40 790 C64 720 88 640 100 560"/>
+    <path class="d d3" pathLength="1" d="M100 560 c-6 -24 -26 -34 -42 -28 c12 6 24 16 34 32 M100 560 c0 -26 10 -44 24 -50 c-2 14 -8 32 -18 48 M100 560 c16 -14 34 -14 46 -4 c-14 2 -30 8 -42 18"/>
+    <path class="d d4" pathLength="1" d="M66 700 c-22 -6 -36 -22 -40 -42 c20 6 34 20 40 42 M88 630 c18 -12 30 -12 30 -12 c-8 10 -18 14 -30 12"/>
+    <path class="d d2" pathLength="1" d="M560 790 C536 720 512 640 500 560"/>
+    <path class="d d3" pathLength="1" d="M500 560 c6 -24 26 -34 42 -28 c-12 6 -24 16 -34 32 M500 560 c0 -26 -10 -44 -24 -50 c2 14 8 32 18 48 M500 560 c-16 -14 -34 -14 -46 -4 c14 2 30 8 42 18"/>
+    <path class="d d4" pathLength="1" d="M534 700 c22 -6 36 -22 40 -42 c-20 6 -34 20 -40 42 M512 630 c-18 -12 -30 -12 -30 -12 c8 10 18 14 30 12"/>
+  </g>
+  <g class="soft">
+  <path class="d d4" pathLength="1" transform="translate(60 400) scale(1)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(516 360) scale(1.1)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(84 250) scale(0.8)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  <path class="d d4" pathLength="1" transform="translate(520 230) scale(0.9)" d="M0 24 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M12 22 V-8 c4 6 14 8 14 20"/>
+  </g>
+</svg>

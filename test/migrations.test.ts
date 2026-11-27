@@ -1,3 +1,4 @@
+import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
@@ -33,20 +34,27 @@ async function insertMass(id: string) {
 const count = async (table: string) =>
   (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
 
-describe('migration 0001', () => {
+describe('migrations 0001 + 0002', () => {
   it('creates all tables and indexes', async () => {
     const { results } = await env.DB.prepare(
       `SELECT type, name FROM sqlite_master WHERE type IN ('table', 'index') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name != 'd1_migrations' ORDER BY name`,
     ).all<{ type: string; name: string }>();
     expect(results.map((r) => r.name)).toEqual([
+      'auth_attempts',
+      'idx_auth_attempts_key_at',
       'idx_mass_items_sheet',
       'idx_masses_date',
+      'idx_masses_owner_date',
+      'idx_sessions_user',
       'idx_sheet_tags_tag',
+      'idx_sheets_owner_title',
       'mass_items',
       'mass_sections',
       'masses',
+      'sessions',
       'sheet_tags',
       'sheets',
+      'users',
     ]);
   });
 
@@ -95,10 +103,75 @@ describe('migration 0001', () => {
     await insertMass('m-fk');
     await expect(
       env.DB.prepare(`INSERT INTO mass_items (id, section_id, sheet_id, position) VALUES ('i3', 'm-fk-s1', 'nope', 0)`).run(),
-    ).rejects.toThrow(/FOREIGN KEY/);
+    ).rejects.toThrow(/OWNER_MISMATCH|FOREIGN KEY/);
   });
 
-  it('records the applied migration', async () => {
-    expect(await count('d1_migrations')).toBe(1);
+  it('records the applied migrations', async () => {
+    expect(await count('d1_migrations')).toBe(2);
+  });
+});
+
+describe('migration 0002 (accounts)', () => {
+  const addUser = (id: string) =>
+    env.DB.prepare(`INSERT INTO users (id, email, display_name, password_hash, created_at, updated_at) VALUES (?, ?, 'X', '!', ?, ?)`)
+      .bind(id, `${id}@example.com`, now, now)
+      .run();
+
+  it('gives rows without an owner to the non-loggable legacy user', async () => {
+    await insertSheet('s-legacy');
+    expect(await env.DB.prepare(`SELECT owner_id FROM sheets WHERE id = 's-legacy'`).first('owner_id')).toBe('legacy');
+    expect(await env.DB.prepare(`SELECT password_hash FROM users WHERE id = 'legacy'`).first('password_hash')).toBe('!');
+  });
+
+  it('refuses rows owned by unknown users', async () => {
+    await expect(
+      env.DB.prepare(`INSERT INTO masses (id, owner_id, name, date, created_at, updated_at) VALUES ('m-x', 'ghost', 'X', '2026-11-29', ?, ?)`)
+        .bind(now, now)
+        .run(),
+    ).rejects.toThrow(/UNKNOWN_OWNER/);
+  });
+
+  it('refuses a Mass item that points to another user\'s sheet', async () => {
+    await addUser('u-a');
+    await env.DB.prepare(`INSERT INTO sheets (id, owner_id, title, search_text, r2_key, size_bytes, created_at, updated_at) VALUES ('s-a', 'u-a', 'A', 'a', 'k-a', 1, ?, ?)`)
+      .bind(now, now)
+      .run();
+    await insertMass('m-legacy'); // owned by legacy
+    await expect(
+      env.DB.prepare(`INSERT INTO mass_items (id, section_id, sheet_id, position) VALUES ('i-x', 'm-legacy-s1', 's-a', 0)`).run(),
+    ).rejects.toThrow(/OWNER_MISMATCH/);
+  });
+
+  it('deleting a user deletes their sessions, Masses and sheets', async () => {
+    await addUser('u-del');
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO sessions (id_hash, user_id, created_at, expires_at, last_seen_at) VALUES ('h', 'u-del', ?, ?, ?)`).bind(now, now, now),
+      env.DB.prepare(`INSERT INTO sheets (id, owner_id, title, search_text, r2_key, size_bytes, created_at, updated_at) VALUES ('s-del', 'u-del', 'A', 'a', 'k-del', 1, ?, ?)`).bind(now, now),
+      env.DB.prepare(`INSERT INTO masses (id, owner_id, name, date, created_at, updated_at) VALUES ('m-del', 'u-del', 'X', '2026-11-29', ?, ?)`).bind(now, now),
+      env.DB.prepare(`INSERT INTO mass_sections (id, mass_id, kind, position) VALUES ('m-del-s', 'm-del', 'entrance', 0)`),
+      env.DB.prepare(`INSERT INTO mass_items (id, section_id, sheet_id, position) VALUES ('i-del', 'm-del-s', 's-del', 0)`),
+    ]);
+    await env.DB.prepare(`DELETE FROM users WHERE id = 'u-del'`).run();
+    for (const [table, col] of [['sessions', 'user_id'], ['sheets', 'owner_id'], ['masses', 'owner_id']] as const) {
+      expect(await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} = 'u-del'`).first('n')).toBe(0);
+    }
+    expect(await env.DB.prepare(`SELECT COUNT(*) AS n FROM mass_items WHERE id = 'i-del'`).first('n')).toBe(0);
+  });
+
+  it('upgrades a database that already has 0001 data without losing anything', async () => {
+    const db = env.DB_UPGRADE;
+    const [m1, m2] = env.TEST_MIGRATIONS;
+    await applyD1Migrations(db, [m1!]);
+    await db.batch([
+      db.prepare(`INSERT INTO sheets (id, title, search_text, r2_key, size_bytes, created_at, updated_at) VALUES ('s1', 'Glória', 'gloria', 'sheets/s1/1.pdf', 10, ?, ?)`).bind(now, now),
+      db.prepare(`INSERT INTO masses (id, name, date, created_at, updated_at) VALUES ('m1', 'Advento', '2026-11-29', ?, ?)`).bind(now, now),
+      db.prepare(`INSERT INTO mass_sections (id, mass_id, kind, position) VALUES ('m1-s', 'm1', 'gloria', 0)`),
+      db.prepare(`INSERT INTO mass_items (id, section_id, sheet_id, position) VALUES ('m1-i', 'm1-s', 's1', 0)`),
+    ]);
+    await applyD1Migrations(db, [m1!, m2!]);
+    expect(await db.prepare(`SELECT owner_id FROM sheets WHERE id = 's1'`).first('owner_id')).toBe('legacy');
+    expect(await db.prepare(`SELECT owner_id FROM masses WHERE id = 'm1'`).first('owner_id')).toBe('legacy');
+    expect(await db.prepare(`SELECT COUNT(*) AS n FROM mass_items`).first('n')).toBe(1);
+    expect(await db.prepare(`SELECT COUNT(*) AS n FROM mass_sections`).first('n')).toBe(1);
   });
 });

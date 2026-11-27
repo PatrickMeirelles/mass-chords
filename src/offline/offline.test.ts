@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MassDoc } from '../../shared/masses';
 import { createFakeCaches } from './fake-caches';
 import { buildManifest, computeStatus, filesToDelete, massFileUrls, type OfflineManifest } from './manifest';
-import { cacheKey, isReauthNavigation, manifestKey, MASS_DATA_CACHE, matchRoute, SHEET_FILES_CACHE, shouldCache } from './policy';
+import { cacheKey, manifestKey, MASS_DATA_CACHE, matchRoute, SHEET_FILES_CACHE, shouldCache } from './policy';
 import { downloadMass, listManifests, offlineStatuses, removeOffline, type OfflineEnv } from './store';
 import { cacheFirst, networkFirst } from './strategies';
 
@@ -21,11 +21,6 @@ describe('matchRoute', () => {
     expect(matchRoute(u('/api/masses/m1/duplicate'), 'GET', ORIGIN)).toBeNull();
     expect(matchRoute(u('/api/sheets'), 'GET', ORIGIN)).toBeNull();
     expect(matchRoute(new URL('https://evil.example/api/masses'), 'GET', ORIGIN)).toBeNull();
-  });
-
-  it('lets re-auth navigations through to the network', () => {
-    expect(isReauthNavigation(u('/missas/1?reauth=123'))).toBe(true);
-    expect(isReauthNavigation(u('/missas/1'))).toBe(false);
   });
 
   it('builds stable keys', () => {
