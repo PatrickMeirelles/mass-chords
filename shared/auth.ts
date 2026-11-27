@@ -89,6 +89,16 @@ export const changePasswordSchema = z.object({
   newPassword: passwordField,
 });
 
+/** Password reset (spec 0002, §5.7). */
+export const RESET_TOKEN_MINUTES = 60;
+export const forgotSchema = z.object({ email: emailSchema });
+export const resetSchema = z.object({
+  // 32 random bytes, base64url (43 chars).
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'Link inválido.'),
+  password: passwordField,
+});
+export type ResetBody = z.input<typeof resetSchema>;
+
 export const patchMeSchema = z.object({ displayName: displayNameSchema }).strict();
 
 export const meResponseSchema = z.object({

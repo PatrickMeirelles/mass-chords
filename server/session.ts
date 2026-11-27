@@ -15,7 +15,7 @@ const isDev = (env: Env) => env.AUTH_MODE === 'dev';
 export const cookieName = (env: Env) => (isDev(env) ? 'cecilia_session' : '__Host-cecilia_session');
 const baseName = 'cecilia_session';
 
-function b64url(bytes: Uint8Array) {
+export function b64url(bytes: Uint8Array) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 

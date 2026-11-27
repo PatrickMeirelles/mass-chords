@@ -160,6 +160,8 @@ because the key is stored per row).
 | `GET /api/me` | session | `{ id, email, displayName, usage: { bytes, sheets } }` |
 | `PATCH /api/me` | session | change `displayName` |
 | `POST /api/me/password` | session | `{ currentPassword, newPassword }`; other sessions are revoked |
+| `POST /api/auth/forgot` | — | `{ email }` → always 200; emails a reset link if the account exists (§5.7) |
+| `POST /api/auth/reset` | — | `{ token, password }` → 200, sets cookie; 400 `RESET_TOKEN_INVALID` |
 | everything from 0001 | session | scoped to `owner_id` |
 
 **Isolation rule:** every query filters by `owner_id = <session user>`. Someone else's
@@ -183,9 +185,28 @@ tests cover each route with two users.
   sees nothing of the previous one.
 - PWA `start_url` becomes `/missas`.
 
-### 5.7 Password reset
+### 5.7 Password reset (by email, §10.1)
 
-Without email sending there is no self-service reset. See open question 1.
+- **Esqueci minha senha** on `/entrar` → `/esqueci-senha`: email field →
+  `POST /api/auth/forgot { email }`. The answer is always the same `200` ("Se existir uma
+  conta com esse email, enviamos um link…"), so it never reveals who has an account; the
+  email is sent in the background (`waitUntil`) so the timing does not reveal it either.
+  Limits: 3 per email and 10 per IP per hour.
+- If the account exists: a random 32-byte token; only its SHA-256 is stored in
+  `password_resets` (migration 0003). Valid for **1 hour**, single use; a new request
+  replaces older tokens of that user.
+- The email goes through the **Resend** REST API (`RESEND_API_KEY` and
+  `RESEND_FROM` Pages secrets, the latter such as `Cecília <nao-responda@<astrophage-domain>>`), in pt-BR, plain
+  HTML + text, with the link `<app origin>/redefinir-senha#<token>`. The token is in the
+  fragment, so it never reaches server logs or a `Referer`.
+- `/redefinir-senha`: new password (same rules as sign-up, strength meter) →
+  `POST /api/auth/reset { token, password }` → new hash, **all sessions and reset tokens
+  of the user are deleted**, and this device is logged in (→ `/missas`). Invalid, expired
+  or used token → `400 RESET_TOKEN_INVALID` with a link to ask for a new one.
+- Without `RESEND_API_KEY`: in `AUTH_MODE=dev` the link is printed to the dev server
+  console; in production `forgot` answers `500 AUTH_MISCONFIGURED` (checked before
+  looking up the email).
+- No email confirmation at sign-up (§10.1).
 
 ## 6. "Conheça o Cecília" (`/sobre`)
 
@@ -285,5 +306,12 @@ Each ends with green tests and build, then a stop for review and commit.
    a code other than `UNAUTHENTICATED` (wrong password) is a normal error, not an
    expired session. `npm run db:claim-legacy -- <email>` moves pre-0002 data to an
    account. Resend setup is documented with milestone 4.
-4. **Conheça o Cecília** — `/sobre`, Pix copy + QR, links; (+ password reset by email if
-   approved in §10.1).
+4. **Conheça o Cecília** — `/sobre`, Pix copy + QR, links; password reset by email
+   (§5.7, approved in §10.1), README section for Resend.
+   Implementation notes: owner data in `shared/about.ts` is placeholder (§10.2); the Pix
+   payload builder reproduces the Banco Central manual example (CRC `1D3D`); besides
+   **Copiar chave Pix** there is a secondary **Copiar Pix copia e cola**, since a QR
+   cannot be scanned by the same phone that shows it; the QR comes from
+   `qrcode-generator` (MIT, no dependencies). `/sobre` is public but not indexed, with
+   the back link pointing to Ajustes when signed in. `RESEND_FROM` is a secret too, so no
+   email address lives in git. Version shown is `package.json` (now 0.2.0).

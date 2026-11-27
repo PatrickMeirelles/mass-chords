@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { ApiRequestError, SessionExpiredError } from './lib/api';
 import { registerServiceWorker } from './offline/register';
+import { AboutPage } from './routes/AboutPage';
+import { ForgotPasswordPage } from './routes/ForgotPasswordPage';
 import { LandingPage } from './routes/LandingPage';
+import { ResetPasswordPage } from './routes/ResetPasswordPage';
 import { Layout } from './routes/Layout';
 import { LoginPage } from './routes/LoginPage';
 import { RedirectIfRemembered, RequireAuth } from './routes/RequireAuth';
@@ -52,6 +55,9 @@ const router = createBrowserRouter([
   },
   { path: '/entrar', element: <LoginPage /> },
   { path: '/cadastro', element: <SignupPage /> },
+  { path: '/sobre', element: <AboutPage /> },
+  { path: '/esqueci-senha', element: <ForgotPasswordPage /> },
+  { path: '/redefinir-senha', element: <ResetPasswordPage /> },
   {
     path: '/missas/:id/tocar',
     element: (

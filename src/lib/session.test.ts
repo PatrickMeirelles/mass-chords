@@ -20,7 +20,7 @@ describe('safeReturnPath (no open redirects)', () => {
     expect(safeReturnPath('/biblioteca?q=gloria')).toBe('/biblioteca?q=gloria');
   });
   it('rejects anything that could leave the app or loop', () => {
-    for (const bad of [null, '', 'https://evil.com', '//evil.com', '/\\evil.com', 'missas', '/', '/entrar', '/cadastro?x=1', 'javascript:alert(1)']) {
+    for (const bad of [null, '', 'https://evil.com', '//evil.com', '/\\evil.com', 'missas', '/', '/entrar', '/cadastro?x=1', '/redefinir-senha', '/esqueci-senha', 'javascript:alert(1)']) {
       expect(safeReturnPath(bad)).toBe('/missas');
     }
   });

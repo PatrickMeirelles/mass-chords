@@ -12,7 +12,7 @@ describe('wrangler.toml', () => {
   });
 
   it('keeps secrets and emails out of git', () => {
-    for (const name of ['TURNSTILE_SECRET', 'ALLOWED_EMAILS', 'RESEND_API_KEY']) {
+    for (const name of ['TURNSTILE_SECRET', 'ALLOWED_EMAILS', 'RESEND_API_KEY', 'RESEND_FROM']) {
       expect(assignments.some((l) => l.trim().startsWith(name)), name).toBe(false);
     }
     expect(toml).not.toMatch(/@[a-z0-9-]+\.[a-z]/i);

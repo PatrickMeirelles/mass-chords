@@ -2,3 +2,5 @@
 # dev = session cookie without Secure (http://localhost) and no Turnstile at sign-up.
 # It does NOT skip login: create a local account at http://localhost:5173/cadastro.
 AUTH_MODE=dev
+# Password reset: without RESEND_API_KEY the reset link is printed in the
+# `npm run dev:api` console instead of being emailed.

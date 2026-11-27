@@ -39,3 +39,8 @@ export const loginLimits = (email: string, ip: string): Limit[] => [
 ];
 
 export const signupLimits = (ip: string): Limit[] => [{ key: `signup-ip:${ip}`, max: 5, windowMs: 60 * MIN }];
+
+export const forgotLimits = (email: string, ip: string): Limit[] => [
+  { key: `forgot-email:${email}`, max: 3, windowMs: 60 * MIN },
+  { key: `forgot-ip:${ip}`, max: 10, windowMs: 60 * MIN },
+];

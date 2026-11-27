@@ -14,6 +14,8 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     SHEETS: env.SHEETS,
     TURNSTILE_SECRET: 'test-turnstile-secret',
     PBKDF2_ITERATIONS: String(TEST_ITERATIONS),
+    RESEND_API_KEY: 'test-resend-key',
+    RESEND_FROM: 'Cecília <nao-responda@example.com>',
     ...overrides,
   };
 }
@@ -95,6 +97,7 @@ export async function resetDb() {
     env.DB.prepare('DELETE FROM masses'),
     env.DB.prepare('DELETE FROM sheets'),
     env.DB.prepare('DELETE FROM sessions'),
+    env.DB.prepare('DELETE FROM password_resets'),
     env.DB.prepare('DELETE FROM auth_attempts'),
     env.DB.prepare(`DELETE FROM users WHERE id != 'legacy'`),
   ]);

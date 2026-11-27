@@ -56,3 +56,24 @@ export async function usageOf(db: D1Database, userId: string): Promise<{ bytes: 
     .first<{ bytes: number; sheets: number }>();
   return { bytes: row?.bytes ?? 0, sheets: row?.sheets ?? 0 };
 }
+
+/** Password reset tokens (spec 0002, §5.7): one live token per user. */
+export async function replaceResetToken(db: D1Database, userId: string, tokenHash: string, now: Date, minutes: number): Promise<void> {
+  await db.batch([
+    db.prepare(`DELETE FROM password_resets WHERE user_id = ?`).bind(userId),
+    db
+      .prepare(`INSERT INTO password_resets (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`)
+      .bind(tokenHash, userId, now.toISOString(), new Date(now.getTime() + minutes * 60_000).toISOString()),
+  ]);
+}
+
+/** Uses a token: returns its user if it was valid, and removes every token of that user. */
+export async function consumeResetToken(db: D1Database, tokenHash: string, now: Date): Promise<string | null> {
+  const row = await db
+    .prepare(`DELETE FROM password_resets WHERE token_hash = ? RETURNING user_id, expires_at`)
+    .bind(tokenHash)
+    .first<{ user_id: string; expires_at: string }>();
+  if (!row) return null;
+  await db.prepare(`DELETE FROM password_resets WHERE user_id = ?`).bind(row.user_id).run();
+  return row.expires_at > now.toISOString() ? row.user_id : null;
+}

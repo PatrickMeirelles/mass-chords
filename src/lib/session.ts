@@ -33,7 +33,7 @@ export function rememberUser(user: RememberedUser, storage: Pick<Storage, 'setIt
  */
 export function safeReturnPath(value: string | null | undefined): string {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/missas';
-  if (/^\/(entrar|cadastro)(\/|\?|$)/.test(value) || value === '/') return '/missas';
+  if (/^\/(entrar|cadastro|esqueci-senha|redefinir-senha)(\/|\?|#|$)/.test(value) || value === '/') return '/missas';
   return value;
 }
 

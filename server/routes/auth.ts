@@ -1,21 +1,36 @@
 import { Hono, type Context } from 'hono';
 import { ERROR_CODES } from '../../shared/api';
-import { changePasswordSchema, loginSchema, passwordProblem, patchMeSchema, QUOTA_BYTES, QUOTA_SHEETS, signupSchema, type MeResponse } from '../../shared/auth';
 import {
+  changePasswordSchema,
+  forgotSchema,
+  loginSchema,
+  passwordProblem,
+  patchMeSchema,
+  QUOTA_BYTES,
+  QUOTA_SHEETS,
+  RESET_TOKEN_MINUTES,
+  resetSchema,
+  signupSchema,
+  type MeResponse,
+} from '../../shared/auth';
+import {
+  consumeResetToken,
   deleteSession,
   deleteSessions,
   findUserByEmail,
   findUserById,
   insertUser,
+  replaceResetToken,
   updateDisplayName,
   updatePasswordHash,
   usageOf,
 } from '../db/users';
+import { resetEmail, sendEmail } from '../email';
 import type { AppEnv } from '../env';
 import { HttpError } from '../errors';
 import { DEFAULT_ITERATIONS, hashPassword, verifyPassword } from '../password';
-import { clearAttempts, isLimited, loginLimits, recordAttempt, signupLimits } from '../ratelimit';
-import { clearSessionCookie, createSession, requireSession } from '../session';
+import { clearAttempts, forgotLimits, isLimited, loginLimits, recordAttempt, signupLimits } from '../ratelimit';
+import { b64url, clearSessionCookie, createSession, requireSession, sha256Hex } from '../session';
 import { verifyTurnstile } from '../turnstile';
 import { parseOr422, readJson } from '../validate';
 
@@ -74,6 +89,70 @@ export const authRoutes = new Hono<AppEnv>()
     }
     if (needsRehash) await updatePasswordHash(c.env.DB, user.id, await hashPassword(password, target), nowIso());
     await clearAttempts(c.env.DB, `login-email:${email}`);
+    await createSession(c, user.id);
+    return c.json({ id: user.id, email: user.email, displayName: user.display_name });
+  })
+
+  // Password reset (spec 0002, §5.7). Same answer whether or not the account exists.
+  .post('/auth/forgot', async (c) => {
+    const { email } = parseOr422(forgotSchema, await readJson(c.req));
+    const apiKey = c.env.RESEND_API_KEY?.trim();
+    const from = c.env.RESEND_FROM?.trim();
+    const dev = c.env.AUTH_MODE === 'dev';
+    if (!dev && (!apiKey || !from)) {
+      throw new HttpError(500, ERROR_CODES.AUTH_MISCONFIGURED, 'Recuperação de senha não configurada no servidor.');
+    }
+    const ip = clientIp(c);
+    const limits = forgotLimits(email, ip);
+    if (await isLimited(c.env.DB, limits)) throw rateLimited();
+    await recordAttempt(c.env.DB, limits.map((l) => l.key));
+
+    // The Origin was checked by sameOrigin: it is this app (or localhost in dev).
+    const origin = c.req.header('Origin') ?? new URL(c.req.url).origin;
+    const work = (async () => {
+      const user = await findUserByEmail(c.env.DB, email);
+      if (!user || user.id === 'legacy') return;
+      const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+      await replaceResetToken(c.env.DB, user.id, await sha256Hex(token), new Date(), RESET_TOKEN_MINUTES);
+      const link = `${origin}/redefinir-senha#${token}`;
+      if (apiKey && from) await sendEmail(apiKey, from, resetEmail(user.email, user.display_name, link, RESET_TOKEN_MINUTES));
+      else console.log(`[dev] Link para redefinir a senha de ${user.email}: ${link}`);
+    })().catch((err) => console.error('password reset email failed', err));
+    // In production the email goes out after the answer, so timing reveals nothing.
+    let background = false;
+    try {
+      c.executionCtx.waitUntil(work);
+      background = true;
+    } catch {
+      // No execution context (tests): just wait.
+    }
+    if (!background) await work;
+    return c.json({ ok: true });
+  })
+
+  .post('/auth/reset', async (c) => {
+    const { token, password } = parseOr422(resetSchema, await readJson(c.req));
+    const invalid = () =>
+      new HttpError(400, ERROR_CODES.RESET_TOKEN_INVALID, 'Este link expirou ou já foi usado. Peça um novo.');
+    // Check the password against a still-unused token first, so a weak password
+    // does not burn the link.
+    const hash = await sha256Hex(token);
+    const pending = await c.env.DB.prepare(
+      `SELECT u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = ? AND r.expires_at > ?`,
+    )
+      .bind(hash, nowIso())
+      .first<{ email: string }>();
+    if (!pending) throw invalid();
+    const problem = passwordProblem(password, pending.email);
+    if (problem) throw new HttpError(422, ERROR_CODES.VALIDATION, problem);
+
+    const userId = await consumeResetToken(c.env.DB, hash, new Date());
+    const user = userId ? await findUserById(c.env.DB, userId) : null;
+    if (!user) throw invalid();
+    await updatePasswordHash(c.env.DB, user.id, await hashPassword(password, iterations(c)), nowIso());
+    // Whoever had the old password is out everywhere.
+    await deleteSessions(c.env.DB, user.id);
+    await clearAttempts(c.env.DB, `login-email:${user.email}`);
     await createSession(c, user.id);
     return c.json({ id: user.id, email: user.email, displayName: user.display_name });
   })

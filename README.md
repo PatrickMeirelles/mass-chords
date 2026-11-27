@@ -149,11 +149,32 @@ Sign-up is open to anyone, so it is protected by Cloudflare Turnstile (free).
 Without the secret, sign-up answers `500 AUTH_MISCONFIGURED` (fail closed); login keeps
 working. Never set `AUTH_MODE` in production: it only exists in the local `.dev.vars`.
 
+### 2.6 Resend (password-reset emails)
+
+"Esqueci minha senha" emails a one-hour link through [Resend](https://resend.com)
+(free: 3,000 emails/month, 100/day).
+
+1. Create a Resend account → **Domains → Add domain**: your domain (e.g. the Astrophage
+   one). Resend shows **3 DNS records** (SPF/DKIM, a `TXT` and an `MX`, on a `send.`
+   subdomain); add them at the domain's DNS provider and wait for **Verified**.
+2. **API Keys → Create** with permission *Sending access* for that domain.
+3. Store both as Pages secrets:
+
+   ```sh
+   npx wrangler pages secret put RESEND_API_KEY --project-name mass-chords
+   npx wrangler pages secret put RESEND_FROM --project-name mass-chords
+   #   value like: Cecília <nao-responda@your-domain>
+   ```
+
+Without them, "Esqueci minha senha" answers `500 AUTH_MISCONFIGURED` (login and sign-up
+keep working). Locally no email is sent: the link is printed in the `npm run dev:api`
+terminal.
+
 **Remove Cloudflare Access** if you configured it for the earlier version (Zero Trust →
 Access → Applications → delete "Cifras da Missa"): the landing page and the login must
 be public now.
 
-### 2.6 Deploy
+### 2.7 Deploy
 
 ```sh
 npm run deploy
@@ -165,6 +186,7 @@ Open https://mass-chords.pages.dev and check:
 - Upload a PDF in **Biblioteca**, build a Mass, open **Tocar**.
 - `https://mass-chords.pages.dev/api/me` in a private window answers `401` (nothing is
   reachable without a session), and a second account sees none of the first one's data.
+- **Entrar → Esqueci minha senha** sends the email, and its link sets a new password.
 - Sign-up/login stay fast. If they fail with error 1102 ("Worker exceeded CPU"), the
   password hashing is over the free plan's 10 ms CPU limit: switch the account to the
   **Workers Paid** plan (US$ 5/month), or set a lower `PBKDF2_ITERATIONS` var
@@ -244,6 +266,7 @@ if needed: Workers Paid (US$ 5/month) — see spec 0002 §7. Free allowances at 
 | [D1](https://developers.cloudflare.com/d1/platform/pricing/) | 5 M rows read/day, 100 k rows written/day, 5 GB | tiny |
 | [R2](https://developers.cloudflare.com/r2/pricing/) | 10 GB-month, 1 M writes, 10 M reads/month, free egress | < 1 GB |
 | [Turnstile](https://developers.cloudflare.com/turnstile/) | free | sign-ups only |
+| [Resend](https://resend.com/pricing) | 3,000 emails/month, 100/day | password resets only |
 
 Versioned PDF URLs are cached immutably in the browser and by the service worker, so
 each PDF is read from R2 roughly once per device and version.
@@ -256,7 +279,9 @@ each PDF is read from R2 roughly once per device and version.
 |---|---|
 | Sign-up returns `500 AUTH_MISCONFIGURED` | `TURNSTILE_SECRET` secret missing → §2.5 |
 | Sign-up says it could not confirm you are not a robot | site key / secret mismatch, or hostname missing in the Turnstile widget |
-| Error 1102 at login or sign-up | CPU limit of the free plan → Workers Paid or lower `PBKDF2_ITERATIONS` (§2.6) |
+| Error 1102 at login or sign-up | CPU limit of the free plan → Workers Paid or lower `PBKDF2_ITERATIONS` (§2.7) |
+| "Esqueci minha senha" returns `500 AUTH_MISCONFIGURED` | `RESEND_API_KEY` / `RESEND_FROM` secrets missing → §2.6 |
+| Reset email never arrives | domain not verified in Resend, or `RESEND_FROM` uses another domain; check Resend → Logs |
 | `429 RATE_LIMITED` at login | 10 wrong passwords for that email in 15 min (or 30 per IP) → wait |
 | `403` on every save | request without the app's own `Origin` (proxy or custom domain misconfigured) |
 | Asked to log in again | session ended (60 days without use, "Sair de todos os aparelhos" or password change) |

@@ -55,6 +55,11 @@ export function LandingPage() {
   useRobots(true);
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
+  // Client-side links to a section ("/#santa-cecilia") need an explicit scroll.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, []);
   const floaters = useMemo(() => makeFloaters(), []);
   const [offset, setOffset] = useState(0);
 
@@ -138,7 +143,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="landing-section landing-section--saint">
+        <section className="landing-section landing-section--saint" id="santa-cecilia">
           <div className="saint" data-reveal>
             <p className="saint__quote">“Enquanto os instrumentos tocavam, ela cantava a Deus em seu coração.”</p>
             <h2 className="landing-section__title">Quem foi Santa Cecília</h2>
@@ -180,6 +185,7 @@ export function LandingPage() {
         <span>
           {APP_NAME} · {new Date().getFullYear()}
         </span>
+        <Link to="/sobre">Conheça o Cecília</Link>
         <span className="muted">Santa Cecília, rogai por nós.</span>
       </footer>
     </div>

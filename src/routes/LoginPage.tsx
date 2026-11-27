@@ -46,7 +46,20 @@ export function LoginPage() {
     >
       <form className="auth__form" onSubmit={submit} noValidate>
         <Field label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-        <PasswordField label="Senha" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordField
+          label="Senha"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          hint={
+            <p className="auth__hint auth__forgot">
+              <Link to="/esqueci-senha" state={{ email }}>
+                Esqueci minha senha
+              </Link>
+            </p>
+          }
+        />
         {error && (
           <p className="form-error" role="alert">
             {error}

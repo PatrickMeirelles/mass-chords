@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import type { LoginBody, MeResponse, SignupBody } from '../../../shared/auth';
+import type { LoginBody, MeResponse, ResetBody, SignupBody } from '../../../shared/auth';
 import { apiFetch, apiJson } from '../../lib/api';
 import { clearLocalData, rememberedUser, rememberUser } from '../../lib/session';
 
@@ -68,5 +68,19 @@ export function useUpdateName() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: (body: { currentPassword: string; newPassword: string }) => apiFetch('/api/me/password', post(body)),
+  });
+}
+
+/** Always "ok" for any email (the server never says whether the account exists). */
+export function useForgotPassword() {
+  return useMutation({ mutationFn: (email: string) => apiFetch('/api/auth/forgot', post({ email })) });
+}
+
+/** New password from the emailed link; logs this device in. */
+export function useResetPassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ResetBody) => apiJson(sessionUserSchema, '/api/auth/reset', post(body)),
+    onSuccess: (user) => onSignedIn(qc, user),
   });
 }

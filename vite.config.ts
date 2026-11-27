@@ -1,9 +1,11 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json' with { type: 'json' };
 import { APP_NAME, APP_SHORT_NAME } from './shared/app';
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
@@ -12,8 +14,6 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'prompt',
       injectRegister: false, // registered by src/offline/register.ts
-      // Cloudflare Access protects the whole host: the manifest must be fetched with cookies.
-      useCredentials: true,
       manifest: {
         name: APP_NAME,
         short_name: APP_SHORT_NAME,

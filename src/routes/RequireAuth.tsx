@@ -48,5 +48,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
 /** The landing is for visitors; someone signed in on this device goes to their Masses. */
 export function RedirectIfRemembered({ children }: { children: ReactNode }) {
-  return rememberedUser() ? <Navigate to="/missas" replace /> : <>{children}</>;
+  // A link to a landing section (e.g. "/#santa-cecilia" from /sobre) stays on the landing.
+  const { hash } = useLocation();
+  return rememberedUser() && !hash ? <Navigate to="/missas" replace /> : <>{children}</>;
 }

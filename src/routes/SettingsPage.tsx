@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { formatMassDate } from '../../shared/dates';
+import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/PageHeader';
 import { AccountSettings } from '../features/auth/AccountSettings';
 import { formatBytes } from '../features/library/logic';
@@ -107,7 +108,17 @@ export function SettingsPage() {
         </label>
       </div>
       <OfflineSettings />
-      <AccountSettings />
+      <AccountSettings
+        beforeLogout={
+          <Link to="/sobre" className="settings-row settings-row--item settings-row--link">
+            <span className="account">
+              <Icon name="info" size={20} />
+              <strong>Conheça o Cecília</strong>
+            </span>
+            <Icon name="next" size={18} />
+          </Link>
+        }
+      />
     </section>
   );
 }

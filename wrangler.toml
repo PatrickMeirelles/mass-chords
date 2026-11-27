@@ -6,6 +6,8 @@ compatibility_date = "2026-11-01"
 [vars]
 # Accounts (spec 0002). Secrets are set with `npx wrangler pages secret put <NAME>`:
 #   TURNSTILE_SECRET  — Cloudflare Turnstile secret key (sign-up fails closed without it).
+#   RESEND_API_KEY    — Resend API key for password-reset emails.
+#   RESEND_FROM       — sender, e.g. "Cecília <nao-responda@your-domain>" (kept out of git).
 # AUTH_MODE must never be set here. Local dev sets AUTH_MODE=dev in .dev.vars.
 # Optional: lower PBKDF2_ITERATIONS (default 100000) only if the free plan's CPU limit
 # is hit at login/sign-up (spec 0002 §7).

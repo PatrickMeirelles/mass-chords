@@ -34,7 +34,7 @@ async function insertMass(id: string) {
 const count = async (table: string) =>
   (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
 
-describe('migrations 0001 + 0002', () => {
+describe('migrations 0001–0003', () => {
   it('creates all tables and indexes', async () => {
     const { results } = await env.DB.prepare(
       `SELECT type, name FROM sqlite_master WHERE type IN ('table', 'index') AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name != 'd1_migrations' ORDER BY name`,
@@ -45,12 +45,14 @@ describe('migrations 0001 + 0002', () => {
       'idx_mass_items_sheet',
       'idx_masses_date',
       'idx_masses_owner_date',
+      'idx_password_resets_user',
       'idx_sessions_user',
       'idx_sheet_tags_tag',
       'idx_sheets_owner_title',
       'mass_items',
       'mass_sections',
       'masses',
+      'password_resets',
       'sessions',
       'sheet_tags',
       'sheets',
@@ -107,7 +109,7 @@ describe('migrations 0001 + 0002', () => {
   });
 
   it('records the applied migrations', async () => {
-    expect(await count('d1_migrations')).toBe(2);
+    expect(await count('d1_migrations')).toBe(3);
   });
 });
 

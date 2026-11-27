@@ -15,6 +15,10 @@ export interface Env {
    * are upgraded on login when it is raised again. Tests use 1000.
    */
   PBKDF2_ITERATIONS?: string;
+  /** Resend API key (Pages secret) for password-reset emails (spec 0002 §5.7). */
+  RESEND_API_KEY?: string;
+  /** Sender, e.g. "Cecília <nao-responda@example.com>" (Pages secret, kept out of git). */
+  RESEND_FROM?: string;
 }
 
 export interface SessionUser {
