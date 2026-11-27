@@ -19,7 +19,7 @@ export default defineConfig({
         short_name: APP_SHORT_NAME,
         description: 'Cifras e repertório das Missas, também sem internet.',
         lang: 'pt-BR',
-        start_url: '/',
+        start_url: '/missas',
         scope: '/',
         display: 'standalone',
         orientation: 'any',
@@ -33,7 +33,7 @@ export default defineConfig({
       },
       injectManifest: {
         // Everything Modo Missa needs offline, including the lazy pdf.js chunk and its worker.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,ico}'], // manifest + its icons are added by the plugin
+        globPatterns: ['**/*.{js,mjs,css,html,svg,ico,woff2}'], // manifest + its icons are added by the plugin
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       devOptions: { enabled: false },

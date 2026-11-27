@@ -1,2 +1,8 @@
 User-agent: *
-Disallow: /
+Allow: /$
+Disallow: /api/
+Disallow: /missas
+Disallow: /biblioteca
+Disallow: /ajustes
+Disallow: /entrar
+Disallow: /cadastro

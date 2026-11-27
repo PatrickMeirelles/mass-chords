@@ -36,7 +36,7 @@ export function MassEditorPage() {
     const notFound = doc.error instanceof ApiRequestError && doc.error.status === 404;
     return (
       <EmptyState icon="alert" title={notFound ? 'Missa não encontrada' : 'Não foi possível carregar a Missa'}>
-        <Link to="/" className="btn btn--ghost">
+        <Link to="/missas" className="btn btn--ghost">
           Voltar para Missas
         </Link>
       </EmptyState>
@@ -70,7 +70,7 @@ function MassEditor({ doc }: { doc: MassDoc }) {
     try {
       await remove.mutateAsync(doc.id);
       showToast('Missa excluída');
-      navigate('/');
+      navigate('/missas');
     } catch {
       showToast('Não foi possível excluir', 'error');
     }
@@ -81,7 +81,7 @@ function MassEditor({ doc }: { doc: MassDoc }) {
   return (
     <section className="editor">
       <div className="editor__top">
-        <Link to="/" className="back-link">
+        <Link to="/missas" className="back-link">
           <Icon name="back" size={18} /> Missas
         </Link>
         <SaveStatusPill status={status} onRetry={retry} />

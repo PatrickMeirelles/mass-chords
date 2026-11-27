@@ -12,7 +12,8 @@ Cloudflare Access (+ JWT validation in Functions) · pdf.js · Vitest +
 ## Conventions
 - UI text in Brazilian Portuguese; code, comments, file names, commits and docs in English.
 - PDFs are copyrighted: never expose R2 publicly; bytes only through the authenticated API.
-- Everything must fit the Cloudflare free tiers.
+- Everything should fit the Cloudflare free tiers; the Workers Paid plan (US$ 5/month)
+  is acceptable if needed (owner budget: ~R$ 50/month, spec 0002 §7).
 - D1 schema changes only through new files in `migrations/` (never edit an applied one).
 - Shared types and zod schemas live in `shared/` and are used by client and server.
 

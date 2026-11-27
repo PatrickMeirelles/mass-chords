@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Santa Cecília — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 3.2s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .5s; } .d3 { animation-delay: 1s; } .d4 { animation-delay: 1.5s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+
+  <!-- halo -->
+  <circle class="d" pathLength="1" cx="292" cy="228" r="118"/>
+  <circle class="d d2 soft" pathLength="1" cx="292" cy="228" r="128"/>
+
+  <!-- organ pipes rising behind -->
+  <g class="soft">
+    <path class="d d2" pathLength="1" d="M372 520 V300 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d2" pathLength="1" d="M394 520 V262 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d2" pathLength="1" d="M416 520 V236 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d2" pathLength="1" d="M438 520 V258 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d2" pathLength="1" d="M460 520 V292 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d2" pathLength="1" d="M482 520 V336 a8 8 0 0 1 16 0 V520"/>
+    <path class="d d3" pathLength="1" d="M376 470 l4 -8 l4 8 M398 432 l4 -8 l4 8 M420 406 l4 -8 l4 8 M442 428 l4 -8 l4 8 M464 462 l4 -8 l4 8 M486 500 l4 -8 l4 8"/>
+  </g>
+
+  <!-- face in profile, eyes closed -->
+  <path class="d" pathLength="1" d="M318 170 C331 180 337 194 338 207 C341 217 348 225 353 234 C349 238 344 239 341 241 C345 246 345 250 341 253 C343 257 344 262 339 266 C338 275 335 281 329 286 C320 293 308 296 298 300"/>
+  <path class="d d3" pathLength="1" d="M316 222 q8 6 16 0"/>
+  <path class="d d3 soft" pathLength="1" d="M318 213 q7 -3 14 0"/>
+  <!-- neck -->
+  <path class="d d2" pathLength="1" d="M329 286 C327 302 329 320 336 338"/>
+  <path class="d d2" pathLength="1" d="M298 300 L301 342"/>
+
+  <!-- veil -->
+  <path class="d" pathLength="1" d="M318 170 C292 148 248 156 236 194 C224 232 230 282 220 330 C212 370 196 402 176 436"/>
+  <path class="d d2 soft" pathLength="1" d="M304 160 C270 170 256 210 258 252 C260 292 250 332 236 372"/>
+  <path class="d d3 soft" pathLength="1" d="M270 162 C246 190 244 240 242 290 C240 330 228 370 208 404"/>
+  <path class="d d2" pathLength="1" d="M318 172 C312 184 310 196 313 208"/>
+
+  <!-- crown of roses -->
+  <g class="d3">
+    <path class="d d3" pathLength="1" d="M246 180 a9 9 0 1 0 18 0 a6.5 6.5 0 1 0 -13 0 a3.5 3.5 0 1 0 7 0"/>
+    <path class="d d3" pathLength="1" d="M264 164 a9 9 0 1 0 18 0 a6.5 6.5 0 1 0 -13 0 a3.5 3.5 0 1 0 7 0"/>
+    <path class="d d3" pathLength="1" d="M284 153 a9 9 0 1 0 18 0 a6.5 6.5 0 1 0 -13 0 a3.5 3.5 0 1 0 7 0"/>
+    <path class="d d3" pathLength="1" d="M304 158 a8 8 0 1 0 16 0 a5.5 5.5 0 1 0 -11 0 a3 3 0 1 0 6 0"/>
+    <path class="d d4 soft" pathLength="1" d="M248 186 q-8 2 -12 -4 q8 -2 12 4 M282 160 q-2 -8 4 -12 q2 8 -4 12 M318 164 q8 -4 12 2 q-8 4 -12 -2"/>
+  </g>
+
+  <!-- shoulders and robe -->
+  <path class="d d2" pathLength="1" d="M236 372 C262 354 292 346 336 338 C372 344 398 362 418 392"/>
+  <path class="d d3" pathLength="1" d="M236 372 C228 450 226 560 238 720"/>
+  <path class="d d3" pathLength="1" d="M418 392 C424 430 428 470 426 500"/>
+  <path class="d d4 soft" pathLength="1" d="M290 410 C284 500 288 610 300 720"/>
+  <path class="d d4 soft" pathLength="1" d="M262 430 C258 520 260 620 266 720"/>
+  <path class="d d4 soft" pathLength="1" d="M320 560 C330 620 338 670 340 720"/>
+  <path class="d d4 soft" pathLength="1" d="M300 352 q20 10 34 -6"/>
+
+  <!-- arm and hands on the keys -->
+  <path class="d d3" pathLength="1" d="M300 400 C320 440 344 470 372 492"/>
+  <path class="d d3" pathLength="1" d="M318 388 C340 424 362 452 388 478"/>
+  <path class="d d4" pathLength="1" d="M372 492 C380 498 392 500 398 494 q4 8 10 4 q4 8 10 3 q4 7 10 2"/>
+
+  <!-- portative organ -->
+  <path class="d d2" pathLength="1" d="M360 520 H506 a6 6 0 0 1 6 6 V588 a6 6 0 0 1 -6 6 H360 a6 6 0 0 1 -6 -6 V526 a6 6 0 0 1 6 -6 Z"/>
+  <path class="d d3 soft" pathLength="1" d="M354 500 H512 V520 M372 500 V520 M390 500 V520 M408 500 V520 M426 500 V520 M444 500 V520 M462 500 V520 M480 500 V520 M498 500 V520"/>
+  <path class="d d4 soft" pathLength="1" d="M376 548 C400 540 420 560 444 552 C468 544 484 560 496 556"/>
+
+  <!-- lily -->
+  <g class="soft">
+    <path class="d d2" pathLength="1" d="M150 740 C156 640 166 560 196 470"/>
+    <path class="d d3" pathLength="1" d="M196 470 c-8 -22 -28 -30 -42 -24 c10 4 22 14 30 30"/>
+    <path class="d d3" pathLength="1" d="M196 470 c-2 -24 6 -42 20 -48 c-2 12 -6 30 -14 46"/>
+    <path class="d d3" pathLength="1" d="M196 470 c14 -16 32 -18 44 -10 c-12 2 -28 8 -40 16"/>
+    <path class="d d4" pathLength="1" d="M178 560 c-26 -8 -42 -28 -46 -50 c22 6 38 22 46 50"/>
+    <path class="d d4" pathLength="1" d="M164 640 c22 -12 42 -12 56 -2 c-20 8 -38 8 -56 2"/>
+    <path class="d d4" pathLength="1" d="M184 520 c-6 -16 -18 -24 -30 -24 c8 8 16 16 30 24"/>
+  </g>
+
+  <!-- staff lines flowing behind -->
+  <g class="soft">
+    <path class="d d4" pathLength="1" d="M20 680 C160 640 320 720 580 650"/>
+    <path class="d d4" pathLength="1" d="M20 692 C160 652 320 732 580 662"/>
+    <path class="d d4" pathLength="1" d="M20 704 C160 664 320 744 580 674"/>
+    <path class="d d4" pathLength="1" d="M20 716 C160 676 320 756 580 686"/>
+    <path class="d d4" pathLength="1" d="M20 728 C160 688 320 768 580 698"/>
+    <path class="d d4" pathLength="1" d="M470 676 m-6 0 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M476 674 V640 M520 668 m-6 0 a6 4.5 -20 1 0 12 0 a6 4.5 -20 1 0 -12 0 M526 666 V632 L476 640"/>
+  </g>
+</svg>
