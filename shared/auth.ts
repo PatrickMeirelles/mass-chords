@@ -89,6 +89,10 @@ export const changePasswordSchema = z.object({
   newPassword: passwordField,
 });
 
+/** Client-side check for the "Confirme a senha" field (typos at sign-up / reset). */
+export const confirmProblem = (password: string, confirm: string): string | null =>
+  !confirm ? 'Digite a senha de novo.' : confirm !== password ? 'As senhas não coincidem.' : null;
+
 /** Password reset (spec 0002, §5.7). */
 export const RESET_TOKEN_MINUTES = 60;
 export const forgotSchema = z.object({ email: emailSchema });

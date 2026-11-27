@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { displayNameSchema, passwordProblem } from '../../../shared/auth';
+import { confirmProblem, displayNameSchema, passwordProblem } from '../../../shared/auth';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { useMe } from '../../lib/me';
@@ -54,12 +54,13 @@ function NameDialog({ open, current, onClose }: { open: boolean; current: string
 function PasswordDialog({ open, email, onClose }: { open: boolean; email: string; onClose: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
   const change = useChangePassword();
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!current) return setError('Informe a senha atual.');
-    const problem = passwordProblem(next, email);
+    const problem = passwordProblem(next, email) ?? confirmProblem(next, confirm);
     if (problem) return setError(problem);
     try {
       await change.mutateAsync({ currentPassword: current, newPassword: next });
@@ -88,6 +89,7 @@ function PasswordDialog({ open, email, onClose }: { open: boolean; email: string
       <form id="password-form" className="auth__form" onSubmit={submit} noValidate>
         <PasswordField label="Senha atual" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
         <PasswordField label="Nova senha" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+        <PasswordField label="Confirme a nova senha" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         {error && (
           <p className="form-error" role="alert">
             {error}

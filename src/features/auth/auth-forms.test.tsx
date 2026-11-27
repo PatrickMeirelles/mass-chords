@@ -87,6 +87,19 @@ describe('artwork', () => {
 });
 
 describe('SignupPage', () => {
+  it('asks to type the password twice and catches typos before calling the server', async () => {
+    renderAt('/cadastro');
+    fireEvent.change(screen.getByLabelText('Seu nome'), { target: { value: 'Bia' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bia@x.com' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'cantando-a-deus' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    expect(await screen.findByText('Digite a senha de novo.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Confirme a senha'), { target: { value: 'cantando-a-deos' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    expect(await screen.findByText('As senhas não coincidem.')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('shows field errors from the shared rules', async () => {
     renderAt('/cadastro');
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: '12345678' } });
@@ -103,6 +116,7 @@ describe('SignupPage', () => {
     fireEvent.change(screen.getByLabelText('Seu nome'), { target: { value: 'Ana' } });
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'cantando-a-deus' } });
+    fireEvent.change(screen.getByLabelText('Confirme a senha'), { target: { value: 'cantando-a-deus' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     expect(await screen.findByText('Já existe uma conta com este email.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Entrar com este email' }).getAttribute('href')).toBe('/entrar');
@@ -115,6 +129,7 @@ describe('SignupPage', () => {
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'bia@x.com' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'cantando-a-deus' } });
     expect(screen.getByText('Boa')).toBeTruthy(); // strength hint
+    fireEvent.change(screen.getByLabelText('Confirme a senha'), { target: { value: 'cantando-a-deus' } });
     fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/missas'));
   });
@@ -146,6 +161,11 @@ describe('password reset pages', () => {
     expect(await screen.findByText('Essa senha é muito comum. Escolha outra.')).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'cantando-a-deus-22' } });
+    fireEvent.change(screen.getByLabelText('Confirme a nova senha'), { target: { value: 'cantando-a-deus-2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
+    expect(await screen.findByText('As senhas não coincidem.')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('Confirme a nova senha'), { target: { value: 'cantando-a-deus-22' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/missas'));
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -159,6 +179,7 @@ describe('password reset pages', () => {
     fetchMock.mockResolvedValue(json({ error: { code: 'RESET_TOKEN_INVALID', message: 'x' } }, 400));
     renderAt('/redefinir-senha');
     fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'cantando-a-deus-22' } });
+    fireEvent.change(screen.getByLabelText('Confirme a nova senha'), { target: { value: 'cantando-a-deus-22' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar e entrar' }));
     expect(await screen.findByText('Link expirado')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Pedir novo link' }).getAttribute('href')).toBe('/esqueci-senha');

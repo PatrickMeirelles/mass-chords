@@ -10,7 +10,7 @@ import { LandingPage } from './routes/LandingPage';
 import { ResetPasswordPage } from './routes/ResetPasswordPage';
 import { Layout } from './routes/Layout';
 import { LoginPage } from './routes/LoginPage';
-import { RedirectIfRemembered, RequireAuth } from './routes/RequireAuth';
+import { RedirectIfSignedIn, RequireAuth } from './routes/RequireAuth';
 import { SignupPage } from './routes/SignupPage';
 import { LibraryPage } from './routes/LibraryPage';
 import { MassEditorPage } from './routes/MassEditorPage';
@@ -48,13 +48,27 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: (
-      <RedirectIfRemembered>
+      <RedirectIfSignedIn>
         <LandingPage />
-      </RedirectIfRemembered>
+      </RedirectIfSignedIn>
     ),
   },
-  { path: '/entrar', element: <LoginPage /> },
-  { path: '/cadastro', element: <SignupPage /> },
+  {
+    path: '/entrar',
+    element: (
+      <RedirectIfSignedIn>
+        <LoginPage />
+      </RedirectIfSignedIn>
+    ),
+  },
+  {
+    path: '/cadastro',
+    element: (
+      <RedirectIfSignedIn>
+        <SignupPage />
+      </RedirectIfSignedIn>
+    ),
+  },
   { path: '/sobre', element: <AboutPage /> },
   { path: '/esqueci-senha', element: <ForgotPasswordPage /> },
   { path: '/redefinir-senha', element: <ResetPasswordPage /> },

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { passwordStrength, signupSchema } from '../../shared/auth';
+import { confirmProblem, passwordStrength, signupSchema } from '../../shared/auth';
 import { useSignup } from '../features/auth/api';
 import { AuthLayout, Field, PasswordField } from '../features/auth/AuthLayout';
 import { Turnstile, TURNSTILE_SITE_KEY } from '../features/auth/Turnstile';
@@ -8,14 +8,14 @@ import { ApiRequestError } from '../lib/api';
 import { safeReturnPath } from '../lib/session';
 import { errorMessage } from './LoginPage';
 
-type FieldName = 'displayName' | 'email' | 'password';
+type FieldName = 'displayName' | 'email' | 'password' | 'confirm';
 const STRENGTH = ['Fraca', 'Razoável', 'Boa', 'Forte', 'Muito forte'] as const;
 
 export function SignupPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const signup = useSignup();
-  const [values, setValues] = useState({ displayName: '', email: '', password: '' });
+  const [values, setValues] = useState({ displayName: '', email: '', password: '', confirm: '' });
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -29,19 +29,23 @@ export function SignupPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    const parsed = signupSchema.safeParse({ ...values, turnstileToken: token ?? undefined });
+    const { confirm, ...body } = values;
+    const parsed = signupSchema.safeParse({ ...body, turnstileToken: token ?? undefined });
+    const next: Partial<Record<FieldName, string>> = {};
     if (!parsed.success) {
-      const next: Partial<Record<FieldName, string>> = {};
       for (const issue of parsed.error.issues) {
         const k = issue.path[0] as FieldName;
         next[k] ??= issue.message;
       }
-      return setErrors(next);
     }
+    // Only worth checking once the password itself is acceptable.
+    const mismatch = next.password ? null : confirmProblem(body.password, confirm);
+    if (mismatch) next.confirm = mismatch;
+    if (Object.keys(next).length) return setErrors(next);
     setErrors({});
     if (TURNSTILE_SITE_KEY && !token) return setFormError('Aguarde a verificação de segurança terminar.');
     try {
-      await signup.mutateAsync({ ...values, turnstileToken: token ?? undefined });
+      await signup.mutateAsync({ ...body, turnstileToken: token ?? undefined });
       navigate(safeReturnPath(params.get('volta')), { replace: true });
     } catch (err) {
       if (err instanceof ApiRequestError && err.code === 'EMAIL_TAKEN') setErrors({ email: err.message });
@@ -103,6 +107,13 @@ export function SignupPage() {
               )}
             </p>
           }
+        />
+        <PasswordField
+          label="Confirme a senha"
+          autoComplete="new-password"
+          value={values.confirm}
+          onChange={set('confirm')}
+          error={errors.confirm}
         />
         <Turnstile onToken={setToken} resetKey={turnstileReset} />
         {formError && (

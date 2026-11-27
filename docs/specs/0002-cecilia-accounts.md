@@ -306,6 +306,11 @@ Each ends with green tests and build, then a stop for review and commit.
    a code other than `UNAUTHENTICATED` (wrong password) is a normal error, not an
    expired session. `npm run db:claim-legacy -- <email>` moves pre-0002 data to an
    account. Resend setup is documented with milestone 4.
+   Follow-up (owner feedback): the landing, `/entrar` and `/cadastro` ask the server
+   (`GET /api/me`, i.e. the HttpOnly cookie) whether a session exists and skip ahead if
+   so; the localStorage "remembered user" is only an offline hint, never the source of
+   truth. Sign-up, password reset and "Trocar senha" have a **Confirme a senha** field
+   (client-side check, the API takes one password).
 4. **Conheça o Cecília** — `/sobre`, Pix copy + QR, links; password reset by email
    (§5.7, approved in §10.1), README section for Resend.
    Implementation notes: owner data in `shared/about.ts` is placeholder (§10.2); the Pix

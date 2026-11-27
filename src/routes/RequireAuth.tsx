@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { EmptyState } from '../components/EmptyState';
 import { NetworkError, SessionExpiredError } from '../lib/api';
 import { useMe } from '../lib/me';
-import { clearLocalData, loginPathFor, rememberedUser, rememberUser } from '../lib/session';
+import { clearLocalData, loginPathFor, rememberedUser, rememberUser, safeReturnPath } from '../lib/session';
 
 export type GuardDecision = 'render' | 'login' | 'wait' | 'offline-unknown';
 
@@ -46,9 +46,24 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** The landing is for visitors; someone signed in on this device goes to their Masses. */
-export function RedirectIfRemembered({ children }: { children: ReactNode }) {
+/**
+ * Public pages (landing, /entrar, /cadastro) for someone who is already signed in:
+ * the server decides, through the HttpOnly session cookie (`GET /api/me`). The
+ * remembered user in localStorage is only a hint for opening the app offline.
+ */
+export function RedirectIfSignedIn({ children }: { children: ReactNode }) {
+  const { hash, search } = useLocation();
+  const me = useMe();
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  useEffect(() => {
+    if (me.data) rememberUser(me.data);
+  }, [me.data]);
+
   // A link to a landing section (e.g. "/#santa-cecilia" from /sobre) stays on the landing.
-  const { hash } = useLocation();
-  return rememberedUser() && !hash ? <Navigate to="/missas" replace /> : <>{children}</>;
+  if (hash) return <>{children}</>;
+  if (me.data || (offline && rememberedUser())) {
+    return <Navigate to={safeReturnPath(new URLSearchParams(search).get('volta'))} replace />;
+  }
+  return <>{children}</>;
 }
