@@ -250,11 +250,11 @@ before or after the first deploy:
 3. **Pages → mass-chords → Custom domains → Set up a domain** → `musicascecilia.com.br`,
    and again for `www.musicascecilia.com.br`. Cloudflare creates the DNS records and
    the HTTPS certificates.
-4. Send `www` and `mass-chords.pages.dev` to the main address, so everyone uses one
-   origin (sessions and offline downloads are stored per address): **Rules → Redirect
-   Rules → Create** → *Redirect from WWW to root* template (301), and for the pages.dev
-   host use **Bulk Redirects** (`mass-chords.pages.dev` → `https://musicascecilia.com.br`,
-   preserve path and query).
+4. Nothing to set up for `www` and `mass-chords.pages.dev`: `functions/_middleware.ts`
+   answers both with a 301 to `https://musicascecilia.com.br` (same path and query), so
+   everyone uses one origin (sessions and offline downloads are stored per address).
+   Preview deploys (`<hash>.mass-chords.pages.dev`) are not redirected. `public/_routes.json`
+   keeps hashed assets and the service worker out of Functions.
 5. Add `musicascecilia.com.br` to the Turnstile widget (§2.5).
 
 The Resend DNS records (§2.6) also go into this Cloudflare zone.

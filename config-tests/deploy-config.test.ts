@@ -38,3 +38,16 @@ describe('static headers', () => {
     expect(read('public/_headers')).toMatch(/\/sw\.js\n\s+Cache-Control: no-cache/);
   });
 });
+
+describe('Functions routes', () => {
+  const routes = JSON.parse(read('public/_routes.json')) as { include: string[]; exclude: string[] };
+
+  it('sends page navigations and the API through Functions (canonical-host redirect)', () => {
+    expect(routes.include).toEqual(['/*']);
+    expect(routes.exclude).not.toContain('/api/*');
+  });
+
+  it('keeps hashed assets and the service worker static (no Function invocations)', () => {
+    for (const p of ['/assets/*', '/sw.js', '/manifest.webmanifest']) expect(routes.exclude).toContain(p);
+  });
+});
