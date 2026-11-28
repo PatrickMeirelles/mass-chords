@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { Toaster } from '../components/Toaster';
 import { PixQr } from '../features/about/PixQr';
 import { useRobots } from '../lib/robots';
+import { useAutoUpdate } from '../offline/register';
 import { rememberedUser } from '../lib/session';
 import { showToast } from '../lib/toast';
 import '../features/landing/landing.css';
@@ -25,6 +26,7 @@ async function copy(text: string, done: string) {
 /** "Conheça o Cecília" (spec 0002, §6). Public, but not indexed. */
 export function AboutPage() {
   useRobots(false);
+  useAutoUpdate();
   const signedIn = !!rememberedUser();
   const payload = pixPayload({ key: ABOUT.pix.key, name: ABOUT.pix.receiverName, city: ABOUT.pix.city, description: ABOUT.pix.description });
   const back = signedIn ? { to: '/ajustes', label: 'Voltar aos ajustes' } : { to: '/', label: 'Página inicial' };

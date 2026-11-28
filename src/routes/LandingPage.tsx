@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { makeFloaters, parallaxOffset, prefersReducedMotion, type Floater } from '../features/landing/motion';
 import { useReveal } from '../features/landing/useReveal';
 import { useRobots } from '../lib/robots';
+import { useAutoUpdate } from '../offline/register';
 import '../features/landing/landing.css';
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
@@ -61,6 +62,7 @@ function FloaterEl({ f }: { f: Floater }) {
 
 export function LandingPage() {
   useRobots(true);
+  useAutoUpdate();
   const root = useRef<HTMLDivElement>(null);
   useReveal(root);
   // Client-side links to a section ("/#santa-cecilia") need an explicit scroll.

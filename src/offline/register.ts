@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 /** Service worker registration + "new version waiting" signal (no auto-swap mid-Mass). */
 let waiting: ServiceWorker | null = null;
@@ -52,4 +52,16 @@ export function useUpdateAvailable(): boolean {
     },
     () => waiting !== null,
   );
+}
+
+/**
+ * Read-only public pages (landing, /sobre) take a waiting update right away: nobody
+ * is playing a Mass or typing there, and otherwise a visitor's phone could keep an
+ * old landing page for weeks (the "Nova versão" banner only lives in the app shell).
+ */
+export function useAutoUpdate() {
+  const available = useUpdateAvailable();
+  useEffect(() => {
+    if (available) applyUpdate();
+  }, [available]);
 }
