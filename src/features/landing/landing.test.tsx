@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { APP_NAME, APP_SHORT_NAME } from '../../../shared/app';
 import { setRobots } from '../../lib/robots';
+import { ABOUT } from '../../../shared/about';
 import { LandingPage } from '../../routes/LandingPage';
 import { makeFloaters, parallaxOffset, prefersReducedMotion } from './motion';
 
@@ -72,6 +73,16 @@ describe('LandingPage', () => {
     const hrefs = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/cadastro');
     expect(hrefs).toContain('/entrar');
+  });
+
+  it("tells how the project started, in the author's words", () => {
+    renderLanding();
+    expect(screen.getByRole('heading', { name: 'Como o Cecília nasceu' })).toBeTruthy();
+    for (const paragraph of ABOUT.story) expect(screen.getByText(paragraph)).toBeTruthy();
+    expect(screen.getByText(ABOUT.prayer)).toBeTruthy();
+    expect(screen.getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual(
+      expect.arrayContaining(['/landing/guitar.svg', '/landing/laptop-rosary.svg', '/landing/phone-lily.svg']),
+    );
   });
 
   it('is indexable and keeps the decorative art out of the accessibility tree', () => {

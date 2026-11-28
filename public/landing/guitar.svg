@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Violão — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .4s; } .d3 { animation-delay: .8s; } .d4 { animation-delay: 1.2s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <circle class="d soft" pathLength="1" cx="120.0" cy="124.0" r="104"/>
+  <circle class="d d2 soft" pathLength="1" cx="120.0" cy="124.0" r="96"/>
+  <path class="d " pathLength="1" d="M120 70 C98 70 86 84 88 104 C89 117 95 124 93 132 C74 140 70 160 74 178 C80 204 102 214 120 214 C138 214 160 204 166 178 C170 160 166 140 147 132 C145 124 151 117 152 104 C154 84 142 70 120 70 Z"/>
+  <circle class="d d2" pathLength="1" cx="120.0" cy="140.0" r="13"/>
+  <circle class="d d3 soft" pathLength="1" cx="120.0" cy="140.0" r="17"/>
+  <path class="d d2" pathLength="1" d="M113 72 V24 M127 72 V24"/>
+  <path class="d d2" pathLength="1" d="M110 24 h20 l-3 -16 h-14 Z"/>
+  <circle class="d d3" pathLength="1" cx="105.0" cy="12.0" r="2.2"/>
+  <circle class="d d3" pathLength="1" cx="105.0" cy="20.0" r="2.2"/>
+  <circle class="d d3" pathLength="1" cx="135.0" cy="12.0" r="2.2"/>
+  <circle class="d d3" pathLength="1" cx="135.0" cy="20.0" r="2.2"/>
+  <path class="d d3 soft" pathLength="1" d="M113 32 h14 M113 40 h14 M113 48 h14 M113 56 h14 M113 64 h14"/>
+  <path class="d d3 soft" pathLength="1" d="M116 24 V184 M120 24 V184 M124 24 V184"/>
+  <path class="d d2" pathLength="1" d="M104 184 h32 v6 h-32 Z"/>
+  <path class="d d4 soft" pathLength="1" d="M58 196 c-10 -18 -6 -38 6 -50 M60 170 c-12 -2 -18 -10 -18 -18 c10 0 18 6 18 18 M62 156 c8 -6 16 -6 20 -2 c-6 6 -14 6 -20 2"/>
+  <path class="d d4" pathLength="1" d="M178 74 v-16 c3 4 9 5 9 10 M178 74 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0"/>
+  <path class="d d4 soft" pathLength="1" d="M196 96 v-16 c3 4 9 5 9 10 M196 96 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0"/>
+</svg>

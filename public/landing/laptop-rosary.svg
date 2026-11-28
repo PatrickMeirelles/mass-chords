@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Notebook com um terço — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .4s; } .d3 { animation-delay: .8s; } .d4 { animation-delay: 1.2s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <circle class="d soft" pathLength="1" cx="120.0" cy="124.0" r="104"/>
+  <circle class="d d2 soft" pathLength="1" cx="120.0" cy="124.0" r="96"/>
+  <path class="d " pathLength="1" d="M50 64 h140 a6 6 0 0 1 6 6 v82 h-152 v-82 a6 6 0 0 1 6 -6 Z"/>
+  <path class="d d2 soft" pathLength="1" d="M56 74 h128 v70 h-128 Z"/>
+  <path class="d d2" pathLength="1" d="M28 152 h184 l-10 14 h-164 Z"/>
+  <path class="d d3 soft" pathLength="1" d="M106 158 h28"/>
+  <path class="d d3 soft" pathLength="1" d="M66 90 h34 M74 102 h46 M74 114 h28 M66 126 h40"/>
+  <path class="d d3" pathLength="1" d="M158 86 v40 M146 98 h24"/>
+  <circle class="d d4 soft" pathLength="1" cx="158.0" cy="98.0" r="20"/>
+  <circle class="d d3" pathLength="1" cx="44.0" cy="157.0" r="3.4"/>
+  <circle class="d d4" pathLength="1" cx="49.8" cy="161.3" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="55.5" cy="165.6" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="61.3" cy="169.7" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="67.1" cy="173.7" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="72.8" cy="177.5" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="78.6" cy="180.9" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="84.4" cy="184.1" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="90.2" cy="186.8" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="95.9" cy="189.2" r="2.4"/>
+  <circle class="d d3" pathLength="1" cx="101.7" cy="191.1" r="3.4"/>
+  <circle class="d d4" pathLength="1" cx="107.5" cy="192.6" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="113.2" cy="193.5" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="124.8" cy="194.0" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="130.5" cy="193.5" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="136.3" cy="192.5" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="142.1" cy="191.0" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="147.8" cy="189.1" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="153.6" cy="186.8" r="2.4"/>
+  <circle class="d d3" pathLength="1" cx="159.4" cy="184.2" r="3.4"/>
+  <circle class="d d4" pathLength="1" cx="165.2" cy="181.2" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="170.9" cy="177.9" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="176.7" cy="174.4" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="182.5" cy="170.7" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="188.2" cy="166.9" r="2.4"/>
+  <circle class="d d4" pathLength="1" cx="194.0" cy="163.0" r="2.4"/>
+  <circle class="d d3" pathLength="1" cx="119.0" cy="194.0" r="3.4"/>
+  <path class="d d3" pathLength="1" d="M119.0 198.0 v8"/>
+  <circle class="d d4" pathLength="1" cx="119.0" cy="209.0" r="2.4"/>
+  <path class="d d3" pathLength="1" d="M119.0 213.0 v22 M112.0 220.0 h14"/>
+</svg>

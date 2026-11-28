@@ -240,6 +240,43 @@
   color: var(--accent) !important;
 }
 
+/* ---------- how it started (author's story) ---------- */
+.story { max-width: 960px; text-align: center; }
+.story__eyebrow { margin-bottom: 0.75rem; }
+.story__title { margin-bottom: 2.5rem; }
+.story__chapters { display: grid; gap: 2.5rem; }
+.story__chapter {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  text-align: left;
+}
+.story__chapter--flip { grid-template-columns: 1fr 220px; }
+.story__chapter--flip .story__art { order: 2; }
+.story__art { width: 220px; height: 220px; }
+.story__chapter p,
+.story__closing p { margin: 0; color: var(--muted); font-size: 1.125rem; line-height: 1.7; }
+.story__closing { max-width: 40rem; margin: 3rem auto 0; display: grid; gap: 1rem; }
+.story__closing .story__prayer {
+  margin-top: 0.5rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+  line-height: 1.3;
+  color: var(--accent);
+}
+.story__closing .story__signature { font-size: 0.95rem; }
+@media (max-width: 760px) {
+  .story__chapters { gap: 2rem; }
+  .story__chapter,
+  .story__chapter--flip { grid-template-columns: 1fr; justify-items: center; gap: 0.75rem; text-align: center; }
+  .story__chapter--flip .story__art { order: 0; }
+  .story__art { width: 150px; height: 150px; }
+  .story__chapter p,
+  .story__closing p { font-size: 1.0625rem; }
+}
+
 .privacy {
   display: flex;
   gap: 1.25rem;

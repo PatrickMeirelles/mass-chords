@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" stroke="#b07a3c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <title>Celular com partitura e um lírio — desenho em traço fino</title>
+  <style>
+    .d { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s cubic-bezier(.6,.1,.3,1) forwards; }
+    .d2 { animation-delay: .4s; } .d3 { animation-delay: .8s; } .d4 { animation-delay: 1.2s; }
+    .soft { stroke-width: 1; opacity: .7; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .d { animation: none; stroke-dashoffset: 0; } }
+  </style>
+  <circle class="d soft" pathLength="1" cx="120.0" cy="124.0" r="104"/>
+  <circle class="d d2 soft" pathLength="1" cx="120.0" cy="124.0" r="96"/>
+  <path class="d " pathLength="1" d="M98 36 h68 a14 14 0 0 1 14 14 v150 a14 14 0 0 1 -14 14 h-68 a14 14 0 0 1 -14 -14 v-150 a14 14 0 0 1 14 -14 Z"/>
+  <path class="d d2 soft" pathLength="1" d="M120 46 h24"/>
+  <path class="d d2 soft" pathLength="1" d="M96 60 h72 v132 h-72 Z"/>
+  <path class="d d3 soft" pathLength="1" d="M102 78 h60 M102 84 h60 M102 90 h60 M102 96 h60 M102 102 h60"/>
+  <path class="d d3 soft" pathLength="1" d="M102 124 h60 M102 130 h60 M102 136 h60 M102 142 h60 M102 148 h60"/>
+  <path class="d d4" pathLength="1" d="M114 102 v-20 M114 102 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0 M132 96 v-20 M132 96 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0 M114 82 l18 -6"/>
+  <path class="d d4" pathLength="1" d="M120 148 v-20 c3 4 9 5 9 10 M120 148 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0 M150 142 v-18 M150 142 a4 3 0 1 1 -8 0 a4 3 0 1 1 8 0"/>
+  <path class="d d3" pathLength="1" d="M124 204 h16"/>
+  <path class="d d2" pathLength="1" d="M70 216 C70 180 66 150 58 120"/>
+  <path class="d d3" pathLength="1" d="M58 120 c-8 -6 -18 -6 -24 0 c8 2 14 6 18 12 M58 120 c2 -12 8 -20 16 -22 c-2 10 -6 18 -12 24 M58 120 c-2 -14 -8 -24 -16 -28 c0 12 4 22 10 30"/>
+  <path class="d d4 soft" pathLength="1" d="M58 120 l-4 -10 M58 120 l2 -11 M58 120 l6 -8"/>
+  <path class="d d3 soft" pathLength="1" d="M69 176 c-14 -4 -24 -14 -26 -26 c14 2 24 12 26 26 M70 196 c10 -8 22 -10 30 -6 c-8 8 -20 10 -30 6"/>
+</svg>

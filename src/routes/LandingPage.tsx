@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
+import { ABOUT } from '../../shared/about';
 import { APP_NAME } from '../../shared/app';
 import { Icon, type IconName } from '../components/Icon';
 import { makeFloaters, parallaxOffset, prefersReducedMotion, type Floater } from '../features/landing/motion';
@@ -28,6 +29,13 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
     title: 'Sem sinal? Sem problema',
     text: 'Baixe a Missa antes de sair de casa e toque tudo sem internet, mesmo no fundo da igreja.',
   },
+];
+
+/** "Como nasceu": the author's story, one fine-line drawing per chapter (same order as ABOUT.story). */
+const STORY_ART = [
+  { src: '/landing/guitar.svg', alt: 'Desenho de um violão' },
+  { src: '/landing/laptop-rosary.svg', alt: 'Desenho de um notebook com um terço' },
+  { src: '/landing/phone-lily.svg', alt: 'Desenho de um celular com partitura e um lírio' },
 ];
 
 function FloaterEl({ f }: { f: Floater }) {
@@ -154,6 +162,32 @@ export function LandingPage() {
               <strong>22 de novembro</strong>.
             </p>
             <p>Este app leva o nome dela para lembrar o porquê de tudo: servir à liturgia e ajudar o povo a rezar cantando.</p>
+          </div>
+        </section>
+
+        <section className="landing-section story" id="como-nasceu">
+          <p className="hero__eyebrow story__eyebrow" data-reveal>
+            Quem fez
+          </p>
+          <h2 className="landing-section__title story__title" data-reveal>
+            Como o Cecília nasceu
+          </h2>
+          <div className="story__chapters">
+            {STORY_ART.map((art, i) => (
+              <div key={art.src} className={`story__chapter${i % 2 ? ' story__chapter--flip' : ''}`} data-reveal>
+                <img className="story__art" src={art.src} alt={art.alt} loading="lazy" width={240} height={240} />
+                <p>{ABOUT.story[i]}</p>
+              </div>
+            ))}
+          </div>
+          <div className="story__closing" data-reveal>
+            {ABOUT.story.slice(STORY_ART.length).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p className="story__prayer">{ABOUT.prayer}</p>
+            <p className="story__signature">
+              — {ABOUT.author} · <Link to="/sobre">Conheça o Cecília</Link>
+            </p>
           </div>
         </section>
 
