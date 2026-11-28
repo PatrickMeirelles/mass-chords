@@ -1,7 +1,6 @@
 import { Hono } from 'hono';
 import { ERROR_CODES } from '../../shared/api';
 import { QUOTA_BYTES, QUOTA_SHEETS } from '../../shared/auth';
-import { usageOf } from '../db/users';
 import { MAX_PDF_BYTES, sheetPatchSchema, tagsSchema, titleFromFileName, titleSchema } from '../../shared/sheets';
 import {
   deleteSheetRow,
@@ -14,6 +13,7 @@ import {
   r2KeyFor,
   updateSheet,
 } from '../db/sheets';
+import { usageOf } from '../db/users';
 import type { AppEnv } from '../env';
 import { HttpError } from '../errors';
 import { checkPdf } from '../pdf';

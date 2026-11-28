@@ -67,6 +67,15 @@ export async function replaceResetToken(db: D1Database, userId: string, tokenHas
   ]);
 }
 
+/** Email of the account behind a still-valid, unused token (it is not consumed). */
+export async function pendingResetEmail(db: D1Database, tokenHash: string, now: Date): Promise<string | null> {
+  const row = await db
+    .prepare(`SELECT u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = ? AND r.expires_at > ?`)
+    .bind(tokenHash, now.toISOString())
+    .first<{ email: string }>();
+  return row?.email ?? null;
+}
+
 /** Uses a token: returns its user if it was valid, and removes every token of that user. */
 export async function consumeResetToken(db: D1Database, tokenHash: string, now: Date): Promise<string | null> {
   const row = await db

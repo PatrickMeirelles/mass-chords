@@ -20,6 +20,7 @@ import {
   findUserByEmail,
   findUserById,
   insertUser,
+  pendingResetEmail,
   replaceResetToken,
   updateDisplayName,
   updatePasswordHash,
@@ -137,13 +138,9 @@ export const authRoutes = new Hono<AppEnv>()
     // Check the password against a still-unused token first, so a weak password
     // does not burn the link.
     const hash = await sha256Hex(token);
-    const pending = await c.env.DB.prepare(
-      `SELECT u.email FROM password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = ? AND r.expires_at > ?`,
-    )
-      .bind(hash, nowIso())
-      .first<{ email: string }>();
-    if (!pending) throw invalid();
-    const problem = passwordProblem(password, pending.email);
+    const email = await pendingResetEmail(c.env.DB, hash, new Date());
+    if (!email) throw invalid();
+    const problem = passwordProblem(password, email);
     if (problem) throw new HttpError(422, ERROR_CODES.VALIDATION, problem);
 
     const userId = await consumeResetToken(c.env.DB, hash, new Date());

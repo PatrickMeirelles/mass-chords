@@ -1,21 +1,89 @@
 # Cecília — Cifras da Missa
 
-Mobile-first PWA, named after Saint Cecilia, that replaces the binder of PDF chord
-sheets used at Mass: a private library of PDFs per account, Masses built section by
-section, a full-screen **Modo Missa** and offline download for the moment the church
-has no signal. Public landing page at `/`; everything else needs an account.
+[![CI](https://github.com/PatrickMeirelles/mass-chords/actions/workflows/ci.yml/badge.svg)](https://github.com/PatrickMeirelles/mass-chords/actions/workflows/ci.yml)
 
-- Scope and design: [`docs/specs/0001-mvp.md`](docs/specs/0001-mvp.md),
-  [`docs/specs/0002-cecilia-accounts.md`](docs/specs/0002-cecilia-accounts.md)
-- Agent/contributor rules: [`CLAUDE.md`](CLAUDE.md)
+**Live: [musicascecilia.com.br](https://musicascecilia.com.br)**
 
-**Stack:** Vite + React + TypeScript · Cloudflare Pages Functions (Hono) · D1 · R2 ·
-own accounts (PBKDF2 + session cookies, Turnstile) · pdf.js · vite-plugin-pwa ·
-Vitest + `@cloudflare/vitest-plugin`.
+A mobile-first PWA that replaces the binder of PDF chord sheets musicians carry to
+Mass. Each person keeps a private library of PDFs, builds each Mass section by section
+(Entrada, Glória, Salmo… Final), plays it full screen with one tap per song, and
+downloads it for the moment the church has no signal. Named after Saint Cecilia,
+patron of musicians.
 
-> The PDFs are copyrighted. The R2 bucket is private and the bytes are only served by
-> the authenticated API (`GET /api/sheets/:id/file`), to their owner only. Never enable
-> public access or an `r2.dev` URL on the bucket.
+<p align="center">
+  <img src="docs/screenshots/landing.png" alt="Landing page" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/masses.png" alt="Masses list" width="19%">
+  <img src="docs/screenshots/mass-editor.png" alt="Mass editor" width="19%">
+  <img src="docs/screenshots/library.png" alt="PDF library" width="19%">
+  <img src="docs/screenshots/play.png" alt="Modo Missa" width="19%">
+  <img src="docs/screenshots/play-dark.png" alt="Modo Missa, dark" width="19%">
+</p>
+
+<sub>Screenshots use invented songs and a demo account.</sub>
+
+## Features
+
+- **Library** — upload PDFs, search by title or tag, rename and re-tag; quota per account.
+- **Masses** — the eleven sections of the Mass in order, with key and notes per song;
+  reorder, hide sections, duplicate last Sunday's Mass. Edits autosave with optimistic
+  concurrency (a second phone editing the same Mass gets a conflict, not a silent overwrite).
+- **Modo Missa** — full-screen reader built on pdf.js: big "Próxima" button, section
+  index, dark mode, screen kept awake.
+- **Offline** — "Baixar para offline" stores a Mass and its PDFs through the service
+  worker; the app opens and plays in airplane mode, and flags downloads that are out of date.
+- **Accounts** — sign-up, login, password change and email reset, "sign out of all devices".
+- **Installable** — PWA on iOS and Android; updates never swap in mid-Mass without a tap.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Phone
+    UI[React SPA] --- SW[Service worker<br/>offline Masses + PDFs]
+  end
+  UI -- "/api/* (session cookie)" --> F[Pages Functions<br/>Hono]
+  F --> D1[(D1 · SQLite<br/>users, sessions, Masses)]
+  F --> R2[(R2 · private<br/>PDF bytes)]
+  F --> T[Turnstile]
+  F --> E[Resend]
+```
+
+Everything runs on Cloudflare's free tier: static assets on Pages, the API as Pages
+Functions (Hono), data in D1, PDFs in a private R2 bucket.
+
+**Security and privacy, by design**
+
+- Chord sheets are copyrighted: the bucket is never public. PDF bytes are served only
+  by the authenticated API, only to their owner; every query is scoped by `owner_id`
+  (and an isolation test suite proves one account cannot reach another's data).
+- Own auth instead of a vendor: PBKDF2-SHA256 password hashes, random session tokens
+  stored only as SHA-256 hashes, `__Host-` HttpOnly SameSite cookies with sliding expiry.
+- CSRF protection by Origin check; rate limits on login, sign-up and reset (in D1);
+  Turnstile on sign-up, failing closed when misconfigured.
+- Password reset: single-use, one-hour tokens (hash stored, token in the URL fragment),
+  sent in the background so response timing never reveals whether an account exists.
+- The server is the source of truth for the session; the client only keeps an offline
+  hint so the app still opens at church without signal.
+
+**Engineering**
+
+- TypeScript end to end; zod schemas in `shared/` validate requests on the server and
+  responses on the client.
+- 260+ tests: unit (node/jsdom, React Testing Library) and integration tests that run
+  the real API inside workerd with Miniflare D1/R2 (`@cloudflare/vitest-plugin`).
+- Append-only SQL migrations, tested for upgrades from earlier schemas.
+- Specs first: every feature is described in [`docs/specs/`](docs/specs/) before it is
+  built, and shipped in small milestones.
+
+**Stack:** Vite · React 19 · TypeScript · TanStack Query · React Router · zod · Hono ·
+Cloudflare Pages Functions, D1, R2, Turnstile · Resend · pdf.js · vite-plugin-pwa /
+Workbox · Vitest.
+
+> Built with [Claude Code](https://claude.com/claude-code) as a pair programmer;
+> [`CLAUDE.md`](CLAUDE.md) holds the project rules it follows.
 
 ---
 
@@ -72,7 +140,7 @@ http://localhost:8788 (it serves `dist/`). Use DevTools → Network → Offline.
 ```
 src/         React app (routes, features, offline/, sw.ts service worker)
 server/      Hono API (auth, routes, D1 queries) — runs in Pages Functions
-functions/   Pages Functions entry: api/[[route]].ts → server/app.ts
+functions/   Pages Functions: api/[[route]].ts → server/app.ts; _middleware.ts (canonical host)
 shared/      types, zod schemas and pure logic used by client and server
 migrations/  D1 schema (append-only: never edit an applied migration)
 test/        integration tests (workerd + Miniflare D1/R2)
@@ -99,8 +167,9 @@ npx wrangler whoami
 npx wrangler d1 create mass-chords
 ```
 
-Copy the printed `database_id` into `wrangler.toml` (replace the
-`00000000-…` placeholder) and commit it — it is an identifier, not a secret. Then:
+Copy the printed `database_id` into `wrangler.toml` and commit it — it is an
+identifier, not a secret. (`preview_database_id` stays as the all-zero id: it keeps the
+local dev database separate.) Then:
 
 ```sh
 npm run db:migrate:remote
@@ -156,7 +225,7 @@ working. Never set `AUTH_MODE` in production: it only exists in the local `.dev.
 
 1. Create a Resend account → **Domains → Add domain** → `musicascecilia.com.br`. Resend shows
    **3 DNS records** (DKIM `TXT`, plus an `MX` and an SPF `TXT` on the `send.` subdomain);
-   add them in the Cloudflare zone (§5) with proxy **off** and wait for **Verified**.
+   add them in the Cloudflare zone (§5) with proxy **off** (DNS only) and wait for **Verified**.
 2. **API Keys → Create** with permission *Sending access* for that domain.
 3. Store both as Pages secrets:
 
@@ -169,10 +238,6 @@ working. Never set `AUTH_MODE` in production: it only exists in the local `.dev.
 Without them, "Esqueci minha senha" answers `500 AUTH_MISCONFIGURED` (login and sign-up
 keep working). Locally no email is sent: the link is printed in the `npm run dev:api`
 terminal.
-
-**Remove Cloudflare Access** if you configured it for the earlier version (Zero Trust →
-Access → Applications → delete "Cifras da Missa"): the landing page and the login must
-be public now.
 
 ### 2.7 Deploy
 
@@ -204,7 +269,7 @@ npx wrangler pages deploy --branch test   # a preview at test.mass-chords.pages.
 Previews use the same D1 and R2 as production (there is a single binding in
 `wrangler.toml`) — treat them as real data.
 
-Schema changes: add a new file in `migrations/` (`0002_….sql`), test locally with
+Schema changes: add a new file in `migrations/` (`0004_….sql`), test locally with
 `npm run db:migrate:local`, then **before** deploying the code that needs it:
 
 ```sh
@@ -232,7 +297,7 @@ still have to be applied by hand.
    **Desatualizada** → tap **Atualizar offline** while online.
 4. In airplane mode, open the app → the Mass → **Tocar**.
 
-Release checklist (spec §11): install PWA, download a Mass, airplane mode, play every
+Release checklist (spec 0001 §11): install PWA, download a Mass, airplane mode, play every
 section, screen stays on, dark mode, rotate.
 
 ---
@@ -244,7 +309,8 @@ before or after the first deploy:
 
 1. Cloudflare dashboard → **Add a domain** → `musicascecilia.com.br` → **Free** plan.
    Cloudflare shows **two nameservers** (`…ns.cloudflare.com`).
-2. **registro.br** → the domain → **DNS → Alterar servidores DNS** → paste the two
+2. At the registrar (registro.br, or the reseller where the domain was bought, e.g.
+   Hostinger) → the domain → **nameservers / servidores DNS** → paste the two
    Cloudflare nameservers. Propagation takes from minutes to a few hours; Cloudflare
    emails when the zone is **Active**.
 3. **Pages → mass-chords → Custom domains → Set up a domain** → `musicascecilia.com.br`,

@@ -282,13 +282,3 @@
   .hero__eyebrow, .hero__title, .hero__subtitle, .hero__actions, .hero__scroll { animation: none; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
-
-/* temporary auth placeholder (until accounts exist) */
-.auth-placeholder {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 24rem;
-  margin: 0 auto;
-  padding: 20vh 1.25rem;
-  text-align: center;
-}
