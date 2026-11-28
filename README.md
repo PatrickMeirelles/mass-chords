@@ -363,3 +363,10 @@ each PDF is read from R2 roughly once per device and version.
 | `D1_ERROR: no such table` | run `npm run db:migrate:remote` |
 | Offline badge never appears | browser without service worker support, or page not on HTTPS/localhost |
 | Old version keeps showing | tap "Nova versão disponível", or close all tabs of the app |
+
+---
+
+## License
+
+Code under the [MIT License](LICENSE). The chord sheets people upload belong to their
+authors and are never part of this repository.

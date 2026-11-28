@@ -69,13 +69,19 @@ export function AboutPage() {
             </span>
             <span>
               <strong>Feito por {ABOUT.author}</strong>
-              <span className="muted">{ABOUT.sentence}</span>
+              <span className="muted">{ABOUT.role}</span>
             </span>
+          </div>
+          <div className="about__story">
+            {ABOUT.story.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <p className="about__prayer">{ABOUT.prayer}</p>
           </div>
           <ul className="about__links">
             {ABOUT.links.map((l) => (
               <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="btn btn--ghost btn--sm">
+                <a href={l.url} {...(l.url.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="btn btn--ghost btn--sm">
                   <Icon name={l.icon} size={16} /> {l.label}
                 </a>
               </li>

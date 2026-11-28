@@ -20,6 +20,9 @@ describe('AboutPage', () => {
     renderAbout();
     expect(screen.getByRole('heading', { name: 'Conheça o Cecília' })).toBeTruthy();
     expect(screen.getByText(`Feito por ${ABOUT.author}`)).toBeTruthy();
+    for (const paragraph of ABOUT.story) expect(screen.getByText(paragraph)).toBeTruthy();
+    expect(screen.getByText(ABOUT.prayer)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Email' }).getAttribute('target')).toBeNull(); // mailto opens the mail app in place
     for (const l of ABOUT.links) expect(screen.getByRole('link', { name: l.label }).getAttribute('href')).toBe(l.url);
     expect(screen.getByText(ABOUT.pix.key)).toBeTruthy();
     expect(screen.getByRole('img', { name: 'QR code do Pix' })).toBeTruthy();
