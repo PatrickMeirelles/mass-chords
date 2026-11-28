@@ -174,6 +174,15 @@ export function LandingPage() {
           <h2 className="landing-section__title story__title" data-reveal>
             Como o Cecília nasceu
           </h2>
+          <div className="story__author" data-reveal>
+            <span className="story__avatar" aria-hidden>
+              {ABOUT.author.charAt(0)}
+            </span>
+            <span>
+              <strong>{ABOUT.intro}</strong>
+              <span>{ABOUT.role}</span>
+            </span>
+          </div>
           <div className="story__chapters">
             {STORY_ART.map((art, i) => (
               <div key={art.src} className={`story__chapter${i % 2 ? ' story__chapter--flip' : ''}`} data-reveal>

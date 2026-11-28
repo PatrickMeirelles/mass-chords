@@ -243,7 +243,23 @@
 /* ---------- how it started (author's story) ---------- */
 .story { max-width: 960px; text-align: center; }
 .story__eyebrow { margin-bottom: 0.75rem; }
-.story__title { margin-bottom: 2.5rem; }
+.story__title { margin-bottom: 1.75rem; }
+.story__author { display: inline-flex; align-items: center; gap: 0.875rem; margin: 0 auto 3rem; text-align: left; }
+.story__author > span:last-child { display: grid; gap: 2px; }
+.story__author strong { font-family: var(--serif); font-size: clamp(1.2rem, 3.4vw, 1.5rem); font-weight: 500; line-height: 1.25; }
+.story__author span span { color: var(--muted); }
+.story__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 1.5rem;
+}
 .story__chapters { display: grid; gap: 2.5rem; }
 .story__chapter {
   display: grid;

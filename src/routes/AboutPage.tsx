@@ -75,6 +75,7 @@ export function AboutPage() {
             </span>
           </div>
           <div className="about__story">
+            <p className="about__intro">{ABOUT.intro}</p>
             {ABOUT.story.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

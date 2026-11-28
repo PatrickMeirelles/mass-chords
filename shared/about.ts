@@ -11,6 +11,8 @@ export interface AboutLink {
 export const ABOUT = {
   author: 'Patrick Meirelles',
   role: 'Programador e violonista',
+  /** Opens the story, so readers know who is talking before the first paragraph. */
+  intro: 'Muito prazer, eu sou o Patrick Meirelles!',
   /** The author's own words, one string per paragraph. */
   story: [
     'Sou programador e toco violão na minha comunidade. Nos últimos tempos, comecei a estudar mais a fundo a liturgia: a Missa, suas normas, seus ritos e os santos que fazem parte da história da nossa fé.',

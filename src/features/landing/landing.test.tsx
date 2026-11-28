@@ -79,6 +79,7 @@ describe('LandingPage', () => {
     renderLanding();
     expect(screen.getByRole('heading', { name: 'Como o Cecília nasceu' })).toBeTruthy();
     for (const paragraph of ABOUT.story) expect(screen.getByText(paragraph)).toBeTruthy();
+    expect(screen.getByText(ABOUT.intro)).toBeTruthy();
     expect(screen.getByText(ABOUT.prayer)).toBeTruthy();
     expect(screen.getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual(
       expect.arrayContaining(['/landing/guitar.svg', '/landing/laptop-rosary.svg', '/landing/phone-lily.svg']),
