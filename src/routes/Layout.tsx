@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 import { APP_SHORT_NAME } from '../../shared/app';
 import { Icon, type IconName } from '../components/Icon';
 import { Toaster } from '../components/Toaster';
+import { TutorialDialog } from '../features/onboarding/TutorialDialog';
 import { useOnline } from '../lib/online';
 import { useRobots } from '../lib/robots';
 import { applyUpdate, useUpdateAvailable } from '../offline/register';
@@ -64,6 +65,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Toaster />
+      <TutorialDialog />
     </div>
   );
 }

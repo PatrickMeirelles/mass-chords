@@ -7,7 +7,7 @@ import { MASS_DATA_CACHE, SHEET_FILES_CACHE } from '../offline/policy';
 
 export const REMEMBERED_USER_KEY = 'cecilia:user';
 /** Device-local data that belongs to one account (cleared on logout / switch). */
-export const PER_USER_STORAGE_KEYS = ['mass-chords:recent-sheets'];
+export const PER_USER_STORAGE_KEYS = ['mass-chords:recent-sheets', 'cecilia:tutorial-pending'];
 
 export interface RememberedUser {
   id: string;

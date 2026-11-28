@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { LoginBody, MeResponse, ResetBody, SignupBody } from '../../../shared/auth';
 import { apiFetch, apiJson } from '../../lib/api';
 import { clearLocalData, rememberedUser, rememberUser } from '../../lib/session';
+import { markTutorialPending } from '../onboarding/tutorial';
 
 const sessionUserSchema = z.object({ id: z.string(), email: z.string(), displayName: z.string() });
 type SessionUser = z.infer<typeof sessionUserSchema>;
@@ -33,7 +34,10 @@ export function useSignup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: SignupBody) => apiJson(sessionUserSchema, '/api/auth/signup', post(body)),
-    onSuccess: (user) => onSignedIn(qc, user),
+    onSuccess: async (user) => {
+      await onSignedIn(qc, user);
+      markTutorialPending(); // welcome tutorial, spec 0003
+    },
   });
 }
 

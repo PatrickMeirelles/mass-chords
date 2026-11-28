@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/PageHeader';
 import { AccountSettings } from '../features/auth/AccountSettings';
 import { formatBytes } from '../features/library/logic';
+import { openTutorial } from '../features/onboarding/tutorial';
 import { useOfflineEntries, useRemoveOffline, useStorageEstimate } from '../offline/hooks';
 import { offlineSupported } from '../offline/store';
 import { setPrefs, usePrefs, type ThemePref } from '../lib/prefs';
@@ -110,13 +111,22 @@ export function SettingsPage() {
       <OfflineSettings />
       <AccountSettings
         beforeLogout={
-          <Link to="/sobre" className="settings-row settings-row--item settings-row--link">
-            <span className="account">
-              <Icon name="info" size={20} />
-              <strong>Conheça o Cecília</strong>
-            </span>
-            <Icon name="next" size={18} />
-          </Link>
+          <>
+            <button type="button" className="settings-row settings-row--item settings-row--link" onClick={openTutorial}>
+              <span className="account">
+                <Icon name="list" size={20} />
+                <strong>Como usar o Cecília</strong>
+              </span>
+              <Icon name="next" size={18} />
+            </button>
+            <Link to="/sobre" className="settings-row settings-row--item settings-row--link">
+              <span className="account">
+                <Icon name="info" size={20} />
+                <strong>Conheça o Cecília</strong>
+              </span>
+              <Icon name="next" size={18} />
+            </Link>
+          </>
         }
       />
     </section>
