@@ -15,7 +15,7 @@ export const ABOUT = {
   story: [
     'Sou programador e toco violão na minha comunidade. Nos últimos tempos, comecei a estudar mais a fundo a liturgia: a Missa, suas normas, seus ritos e os santos que fazem parte da história da nossa fé.',
     'Nesse caminho encontrei São Carlo Acutis, que conheço desde a sua canonização. Me identifiquei muito com ele: um jovem que amava a tecnologia e a colocou a serviço de Deus. Depois, procurando inspiração para a música, encontrei Santa Cecília, padroeira dos músicos.',
-    'Este projeto nasceu no dia dela, 22 de novembro, de uma necessidade simples: deixar a pasta de cifras de lado e ter a Missa inteira organizada, na ordem certa, na palma da mão. Vê-lo no ar foi uma das entregas mais reconfortantes da minha vida, e também para a minha fé.',
+    'Este projeto nasceu no dia dela, 22 de novembro de 2026, de uma necessidade simples: deixar a pasta de cifras de lado e ter a Missa inteira organizada, na ordem certa, na palma da mão. Vê-lo no ar foi uma das entregas mais reconfortantes da minha vida, e também para a minha fé.',
     'Espero que ele ajude muitos músicos que servem à nossa liturgia, para que possam se preocupar menos com papéis e rezar mais enquanto tocam. Tudo para a maior glória de Deus.',
   ],
   prayer: 'São Carlo Acutis e Santa Cecília, rogai por nós.',
